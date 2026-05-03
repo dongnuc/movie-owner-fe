@@ -1,0 +1,94 @@
+<div class="detail-container">
+    <!-- Header -->
+    <div class="detail-header">
+        <h1>Chi Tiết Thể Loại</h1>
+        <button class="btn btn-back" (click)="cancel()">← Quay lại</button>
+    </div>
+
+    <!-- Error Alert -->
+    @if (error()) {
+    <div class="alert alert-error">
+        <span>{{ error() }}</span>
+        <button class="btn-close" (click)="error.set(null)">✕</button>
+    </div>
+    }
+
+    <!-- Loading Spinner -->
+    @if (isLoading()) {
+    <div class="loading-container">
+        <div class="spinner"></div>
+        <p>Đang tải thông tin danh mục...</p>
+    </div>
+    }
+
+    @if (!isLoading() && originalCategory()) {
+    <!-- Form Section -->
+    <div class="form-container">
+        <div class="form-card">
+            <!-- Hidden ID -->
+            <input type="hidden" [value]="originalCategory()?.id">
+
+            <!-- Category Name -->
+            <div class="form-group">
+                <label for="categoryName">Tên Thể Loại *</label>
+                <input id="categoryName" type="text" class="form-control" placeholder="Nhập tên thể loại..."
+                    [(ngModel)]="categoryName" [disabled]="isUpdating()">
+            </div>
+
+            <!-- Status -->
+            <div class="form-group">
+                <label for="categoryStatus">Trạng Thái *</label>
+                <div class="status-wrapper">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="categoryStatus" [(ngModel)]="categoryIsActive"
+                            [disabled]="isUpdating()">
+                        <span>{{ categoryIsActive() ? '🟢 Hoạt động' : '🔴 Không hoạt động' }}</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Date Create (Read-only) -->
+            <div class="form-group">
+                <label for="dateCreate">Ngày Tạo</label>
+                <input id="dateCreate" type="text" class="form-control form-control-readonly"
+                    [value]="formatDate(originalCategory()?.dateCreate || '')" readonly disabled>
+            </div>
+
+            <!-- Date Update (Read-only) -->
+            <div class="form-group">
+                <label for="dateUpdate">Ngày Cập Nhật</label>
+                <input id="dateUpdate" type="text" class="form-control form-control-readonly"
+                    [value]="formatDate(originalCategory()?.dateUpdate || '')" readonly disabled>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button class="btn btn-secondary" (click)="resetForm()" [disabled]="isUpdating() || !hasChanges()">
+                    🔄 Đặt lại
+                </button>
+
+                <button class="btn btn-danger" (click)="cancel()" [disabled]="isUpdating()">
+                    Hủy
+                </button>
+
+                @if (hasChanges()) {
+                <button class="btn btn-primary" (click)="updateCategory()" [disabled]="isUpdating()">
+                    @if (isUpdating()) {
+                    <span>Đang cập nhật...</span>
+                    } @else {
+                    <span>💾 Cập Nhật</span>
+                    }
+                </button>
+                }
+            </div>
+
+            <!-- Changes Indicator -->
+            @if (hasChanges()) {
+            <div class="changes-info">
+                ⚠️ Có sự thay đổi chưa được lưu
+            </div>
+            }
+        </div>
+    </div>
+    }
+</div>

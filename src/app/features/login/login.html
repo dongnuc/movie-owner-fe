@@ -1,0 +1,47 @@
+<div class="login-container">
+    <div class="login-card">
+        <h1 class="login-title">Đăng Nhập</h1>
+        <p class="login-subtitle">Chào mừng bạn quay trở lại</p>
+
+        <div *ngIf="successMessage" class="alert alert-success">
+            {{ successMessage }}
+        </div>
+
+        <div *ngIf="errorMessage" class="alert alert-error">
+            {{ errorMessage }}
+            <div *ngIf="isEmailNotConfirmed" class="alert-action">
+                <button (click)="onResendEmail()" class="btn btn-resend" [disabled]="isResendingEmail">
+                    {{ isResendingEmail ? 'Đang gửi...' : 'Gửi lại email xác nhận' }}
+                </button>
+            </div>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="login-form">
+            <div class="form-group">
+                <label for="userName" class="form-label">UserName</label>
+                <input type="text" id="userName" class="form-input" placeholder="Nhập tên người dùng của bạn"
+                    [(ngModel)]="userName" name="userName" required />
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Mật khẩu</label>
+                <input type="password" id="password" class="form-input" placeholder="Nhập mật khẩu của bạn"
+                    [(ngModel)]="password" name="password" required />
+            </div>
+
+            <div class="form-remember">
+                <input type="checkbox" id="remember" class="form-checkbox" />
+                <label for="remember" class="form-checkbox-label">Nhớ tài khoản của tôi</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+                {{ isLoading ? 'Đang đăng nhập...' : 'Đăng Nhập' }}
+            </button>
+        </form>
+
+        <div class="form-footer">
+            <p>Chưa có tài khoản? <a href="/register" class="form-link">Đăng ký ngay</a></p>
+            <a href="#" class="form-link">Quên mật khẩu?</a>
+        </div>
+    </div>
+</div>

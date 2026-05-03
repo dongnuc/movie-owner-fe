@@ -1,0 +1,65 @@
+<nav class="navbar">
+    <div class="navbar-container">
+        <!-- Logo/Brand -->
+        <div class="navbar-brand">
+            <a href="/" class="logo">MovieOwner</a>
+        </div>
+
+        <!-- Navigation Menu -->
+        <ul class="navbar-menu">
+            <li><a href="/" class="nav-link">Trang chủ</a></li>
+            <li><a href="/movies" class="nav-link">Phim</a></li>
+            <li><a href="/about" class="nav-link">Về chúng tôi</a></li>
+        </ul>
+
+        <!-- User Section -->
+        <div class="navbar-user">
+            @if (isLoggedIn()) {
+            <div class="user-section">
+                <!-- User Greeting -->
+                <span class="user-greeting">
+                    Xin chào, {{ userInfo()?.name }}
+                </span>
+
+                <!-- User Avatar with Dropdown -->
+                <div class="avatar-dropdown">
+                    <button class="avatar-button" (click)="toggleDropdown()" [attr.aria-expanded]="isDropdownOpen()"
+                        aria-label="User menu">
+                        <div class="avatar">
+                            {{ userInitials() }}
+                        </div>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    @if (isDropdownOpen()) {
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item" (click)="navigateToProfile(); $event.preventDefault()">
+                            <span class="icon">👤</span>
+                            Hồ sơ cá nhân
+                        </a>
+                        <a href="#" class="dropdown-item" (click)="navigateToOrders(); $event.preventDefault()">
+                            <span class="icon">📦</span>
+                            Đơn hàng của tôi
+                        </a>
+                        <a href="#" class="dropdown-item" (click)="navigateToChangePassword(); $event.preventDefault()">
+                            <span class="icon">🔐</span>
+                            Đổi mật khẩu
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button class="dropdown-item logout-btn" (click)="logout()">
+                            <span class="icon">🚪</span>
+                            Đăng xuất
+                        </button>
+                    </div>
+                    }
+                </div>
+            </div>
+            } @else {
+            <div class="auth-buttons">
+                <a href="/login" class="btn-login">Đăng nhập</a>
+                <a href="/register" class="btn-register">Đăng ký</a>
+            </div>
+            }
+        </div>
+    </div>
+</nav>

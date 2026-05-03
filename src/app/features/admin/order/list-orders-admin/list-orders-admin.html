@@ -1,0 +1,132 @@
+<div class="admin-container">
+    <!-- Header -->
+    <div class="admin-header">
+        <h1>Quản Lý Đơn Hàng</h1>
+        <button class="btn btn-primary">+ Xuất Báo Cáo</button>
+    </div>
+
+    <!-- Error Alert -->
+    @if (error()) {
+    <div class="alert alert-error">
+        <span>{{ error() }}</span>
+        <button class="btn-close" (click)="error.set(null)">✕</button>
+    </div>
+    }
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="search">Tìm kiếm:</label>
+                <input id="search" type="text" class="input-filter" placeholder="Tìm theo mã đơn hoặc tên khách hàng..."
+                    [(ngModel)]="searchQuery" (change)="onSearch(searchQuery())">
+            </div>
+
+            <div class="filter-group">
+                <label for="status">Trạng thái:</label>
+                <select id="status" class="select-filter" [value]="statusFilter()">
+                    <option value="all">Tất cả</option>
+                    <option value="pending">Đã Thảo</option>
+                    <option value="confirmed">Xác Nhận</option>
+                    <option value="completed">Hoàn Thành</option>
+                    <option value="cancelled">Huỷ Bỏ</option>
+                </select>
+            </div>
+
+            <div class="filter-group filter-actions">
+                <button class="btn btn-secondary" (click)="resetFilters()">🔄 Đặt lại</button>
+            </div>
+        </div>
+
+        <div class="results-info">
+            Tìm thấy <strong>{{ totalCount() }}</strong> kết quả
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    @if (displayedOrders().length > 0) {
+    <div class="table-section">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="col-stt">STT</th>
+                    <th class="col-order-code">Đơn Hàng</th>
+                    <th class="col-customer">Khách Hàng</th>
+                    <th class="col-total">Tổng Tiền</th>
+                    <th class="col-created">Đặt Lúc</th>
+                    <th class="col-modified">Cập Nhật Gần Đây</th>
+                    <th class="col-status">Trạng Thái</th>
+                    <th class="col-actions">Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (order of displayedOrders(); let i = $index; track order.id) {
+                <tr>
+                    <td class="col-stt">{{ startIndex() + i }}</td>
+                    <td class="col-order-code">
+                        <strong>{{ order.orderCode }}</strong>
+                    </td>
+                    <td class="col-customer">{{ order.customerName }}</td>
+                    <td class="col-total">
+                        <span class="price">{{ formatCurrency(order.totalAmount) }}</span>
+                    </td>
+                    <td class="col-created">{{ formatDateTime(order.createdDate) }}</td>
+                    <td class="col-modified">{{ formatDateTime(order.lastModified) }}</td>
+                    <td class="col-status">
+                        <span [class.status-badge]="true" [class]="getStatusClass(order.status)">
+                            {{ getStatusLabel(order.status) }}
+                        </span>
+                    </td>
+                    <td class="col-actions">
+                        <button class="btn btn-sm btn-details" (click)="viewDetails(order)" title="Xem chi tiết">
+                            📋 Chi tiết
+                        </button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section">
+        <div class="pagination-info">
+            Trang <strong>{{ currentPage() }}</strong> / <strong>{{ totalPages() }}</strong>
+            (Hiển thị {{ displayedOrders().length }} / {{ totalCount() }} kết quả)
+        </div>
+
+        <div class="pagination-controls">
+            <button class="btn btn-pagination" (click)="previousPage()" [disabled]="!hasPrevious()">
+                ← Trang trước
+            </button>
+
+            <div class="page-numbers">
+                @for (page of [1, 2, 3, 4, 5]; track page) {
+                @if (page <= totalPages()) { <button class="page-btn" [class.active]="page === currentPage()"
+                    (click)="goToPage(page)">
+                    {{ page }}
+                    </button>
+                    }
+                    }
+                    @if (totalPages() > 5) {
+                    <span class="page-ellipsis">...</span>
+                    <button class="page-btn" [class.active]="totalPages() === currentPage()"
+                        (click)="goToPage(totalPages())">
+                        {{ totalPages() }}
+                    </button>
+                    }
+            </div>
+
+            <button class="btn btn-pagination" (click)="nextPage()" [disabled]="!hasNextPage()">
+                Trang sau →
+            </button>
+        </div>
+    </div>
+    } @else {
+    <!-- No Results -->
+    <div class="no-results">
+        <div class="no-results-icon">📋</div>
+        <h2>Không tìm thấy đơn hàng</h2>
+        <p>Không có đơn hàng nào phù hợp với bộ lọc hiện tại</p>
+    </div>
+    }

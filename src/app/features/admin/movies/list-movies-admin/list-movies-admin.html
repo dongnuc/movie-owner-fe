@@ -1,0 +1,247 @@
+<div class="admin-container">
+    <!-- Header -->
+    <div class="admin-header">
+        <h1>Quản Lý Phim ({{ totalCount() }} phim)</h1>
+        <button class="btn btn-primary" (click)="openCreateModal()">
+            + Thêm Phim
+        </button>
+    </div>
+
+    <!-- Error Alert -->
+    @if (error()) {
+    <div class="alert alert-error">
+        <span>{{ error() }}</span>
+        <button class="btn-close" (click)="error.set(null)">✕</button>
+    </div>
+    }
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="movieSearch">Tìm Kiếm Phim</label>
+                <input id="movieSearch" type="text" class="input-filter" placeholder="Tìm kiếm theo tên phim..."
+                    [value]="searchQuery()" (input)="onSearch($event.target.value)">
+            </div>
+
+            <div class="filter-group">
+                <label for="categoryFilter">Thể Loại</label>
+                <select id="categoryFilter" class="select-filter" [value]="categoryFilter()"
+                    (change)="onCategoryFilterChangeEvent($event)">
+                    <option [attr.value]="''" [selected]="categoryFilter() === ''">Tất cả</option>
+                    @for (category of availableCategories(); track category) {
+                    <option [attr.value]="category" [selected]="categoryFilter() === category">{{ category }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="statusFilter">Trạng Thái</label>
+                <select id="statusFilter" class="select-filter" [value]="statusFilter()"
+                    (change)="onStatusFilterChangeEvent($event)">
+                    <option [attr.value]="'all'" [selected]="statusFilter() === 'all'">Tất cả</option>
+                    <option [attr.value]="'active'" [selected]="statusFilter() === 'active'">Hoạt động</option>
+                    <option [attr.value]="'inactive'" [selected]="statusFilter() === 'inactive'">Không hoạt động
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="pageSize">Số Hàng Mỗi Trang</label>
+                <select id="pageSize" class="select-filter" [value]="pageSize()"
+                    (change)="onPageSizeChangeEvent($event)">
+                    <option [attr.value]="5">5</option>
+                    <option [attr.value]="10">10</option>
+                    <option [attr.value]="25">25</option>
+                    <option [attr.value]="50">50</option>
+                </select>
+            </div>
+        </div>
+        <div class="results-info">
+            Hiển thị {{ startIndex() }} đến {{ endIndex() }} trong tổng số {{ totalCount() }} phim
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    @if (isLoading()) {
+    <div class="loading-container">
+        <div class="spinner"></div>
+        <p>Đang tải danh sách phim...</p>
+    </div>
+    }
+
+    <!-- Table Section -->
+    @if (!isLoading()) {
+    <div class="table-section">
+        @if (displayedMovies().length > 0) {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="col-stt">STT</th>
+                    <th class="col-title">Tên Phim</th>
+                    <th class="col-category">Thể Loại</th>
+                    <th class="col-price">Giá</th>
+                    <th class="col-duration">Thời Lượng</th>
+                    <th class="col-status">Trạng Thái</th>
+                    <th class="col-actions">Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (movie of displayedMovies(); let i = $index; track movie.id) {
+                <tr [class.inactive-row]="!movie.isActive">
+                    <td class="col-stt">{{ startIndex() + i }}</td>
+                    <td class="col-title">{{ movie.title }}</td>
+                    <td class="col-category">{{ movie.categoryName }}</td>
+                    <td class="col-price">{{ formatCurrency(movie.basePrice) }}</td>
+                    <td class="col-duration">{{ movie.duration }} phút</td>
+                    <td class="col-status">
+                        <span class="status-badge" [class.active]="movie.isActive" [class.inactive]="!movie.isActive">
+                            {{ movie.isActive ? '🟢 Hoạt động' : '🔴 Không hoạt động' }}
+                        </span>
+                    </td>
+                    <td class="col-actions">
+                        <button class="btn btn-sm btn-edit" (click)="viewMovieDetail(movie.id)" title="Chỉnh sửa">
+                            ✏️ Chỉnh sửa
+                        </button>
+                        <button class="btn btn-sm btn-toggle" [class.btn-deactivate]="movie.isActive"
+                            [class.btn-activate]="!movie.isActive" (click)="toggleStatus(movie)"
+                            [disabled]="togglingMovieId() === movie.id"
+                            [title]="movie.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'">
+                            @if (togglingMovieId() === movie.id) {
+                            <span>⏳ Cập nhật...</span>
+                            } @else {
+                            <span>{{ movie.isActive ? 'Vô hiệu hóa' : 'Kích hoạt' }}</span>
+                            }
+                        </button>
+                        <button class="btn btn-sm btn-details" (click)="deleteMovie(movie)" title="Xóa">
+                            🗑️ Xóa
+                        </button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        } @else {
+        <div class="no-results">
+            <div class="no-results-icon">🎬</div>
+            <h2>Không có phim nào</h2>
+            <p>Không tìm thấy phim phù hợp với tiêu chí tìm kiếm của bạn</p>
+        </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    @if (displayedMovies().length > 0) {
+    <div class="pagination-section">
+        <div class="pagination-info">
+            Trang {{ currentPage() }} của {{ totalPages() }}
+        </div>
+        <div class="pagination-controls">
+            <button class="btn btn-pagination" (click)="previousPage()" [disabled]="!hasPreviousPage()">
+                ← Trước
+            </button>
+            <div class="page-numbers">
+                @for (page of [].constructor(totalPages()); let i = $index; track i) {
+                <button class="page-btn" [class.active]="currentPage() === i + 1" (click)="goToPage(i + 1)">
+                    {{ i + 1 }}
+                </button>
+                }
+            </div>
+            <button class="btn btn-pagination" (click)="nextPage()" [disabled]="!hasNextPage()">
+                Sau →
+            </button>
+        </div>
+    </div>
+    }
+    }
+
+    <!-- Create Movie Modal -->
+    @if (isCreateModalOpen()) {
+    <div class="modal-backdrop" (click)="closeCreateModal()"></div>
+    <div class="modal-container">
+        <div class="modal-dialog" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Thêm Mới Phim</h2>
+                <button class="modal-close-btn" (click)="closeCreateModal()">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Error Message -->
+                @if (createModalError()) {
+                <div class="alert alert-error modal-error">
+                    <span>{{ createModalError() }}</span>
+                </div>
+                }
+
+                <!-- Form Fields -->
+                <div class="form-group">
+                    <label for="movieTitle">Tên Phim *</label>
+                    <input id="movieTitle" type="text" class="form-control" placeholder="Nhập tên phim..."
+                        [(ngModel)]="newMovieTitle" [disabled]="isCreating()">
+                </div>
+
+                <div class="form-group">
+                    <label for="movieDescription">Mô Tả</label>
+                    <textarea id="movieDescription" class="form-control" placeholder="Nhập mô tả phim..."
+                        [(ngModel)]="newMovieDescription" [disabled]="isCreating()" rows="2"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="movieImage">URL Hình Ảnh</label>
+                    <input id="movieImage" type="text" class="form-control" placeholder="Nhập URL hình ảnh..."
+                        [(ngModel)]="newMovieImage" [disabled]="isCreating()">
+                </div>
+
+                <!-- Row 1: Price, Duration -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="movieBasePrice">Giá Cơ Bản (VNĐ) *</label>
+                        <input id="movieBasePrice" type="number" class="form-control" placeholder="Giá..."
+                            [(ngModel)]="newMovieBasePrice" [disabled]="isCreating()" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="movieDuration">Thời Lượng (phút) *</label>
+                        <input id="movieDuration" type="number" class="form-control" placeholder="Phút..."
+                            [(ngModel)]="newMovieDuration" [disabled]="isCreating()" min="1">
+                    </div>
+                </div>
+
+                <!-- Row 2: Category, Status -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="movieCategory">Thể Loại *</label>
+                        <select id="movieCategory" class="form-control" [(ngModel)]="newMovieCategoryId"
+                            [disabled]="isCreating() || isLoadingCategories()">
+                            <option [value]="">-- Chọn --</option>
+                            @for (cat of categories(); track cat.id) {
+                            <option [value]="cat.id">{{ cat.name }}</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="movieStatus">Trạng Thái</label>
+                        <select id="movieStatus" class="form-control" [(ngModel)]="newMovieIsActive"
+                            [disabled]="isCreating()">
+                            <option [value]="true">🟢 Hoạt động</option>
+                            <option [value]="false">🔴 Không hoạt động</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" (click)="closeCreateModal()" [disabled]="isCreating()">Hủy</button>
+                <button class="btn btn-primary" (click)="submitCreateMovie()" [disabled]="isCreating()">
+                    @if (isCreating()) {
+                    <span>Đang tạo...</span>
+                    } @else {
+                    <span>✓ Tạo</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

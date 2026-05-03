@@ -1,0 +1,699 @@
+.movie-detail-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding-bottom: 3rem;
+}
+
+.detail-header {
+    padding: 1.5rem;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.detail-header .btn-link {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.detail-header .btn-link:hover {
+    color: #0056b3;
+    transform: translateX(-4px);
+}
+
+/* Movie Hero Section */
+.movie-hero {
+    position: relative;
+    height: 400px;
+    background-size: cover;
+    background-position: center;
+    margin: 2rem 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.4) 100%);
+    display: flex;
+    align-items: center;
+    padding: 2rem;
+}
+
+.hero-content {
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.movie-poster-container {
+    flex-shrink: 0;
+}
+
+.movie-poster {
+    width: 180px;
+    height: 270px;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    object-fit: cover;
+}
+
+.movie-info-header {
+    color: white;
+    flex: 1;
+}
+
+.movie-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.movie-category {
+    margin-bottom: 1rem;
+}
+
+.movie-meta {
+    display: flex;
+    gap: 2rem;
+    font-size: 1.1rem;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.meta-item i {
+    font-size: 1.3rem;
+}
+
+/* Movie Description Section */
+.movie-description-section {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.description-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.description-card h3 {
+    color: #333;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    border-left: 4px solid #007bff;
+    padding-left: 1rem;
+}
+
+.description-card p {
+    color: #666;
+    line-height: 1.7;
+    font-size: 1rem;
+}
+
+/* Date Selection Section */
+.date-selection-section {
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+}
+
+.date-scroll-container {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    scroll-behavior: smooth;
+}
+
+.date-scroll-container::-webkit-scrollbar {
+    height: 6px;
+}
+
+.date-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.date-scroll-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.date-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+.date-card {
+    flex: 0 0 auto;
+    width: 140px;
+    height: 140px;
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.5rem;
+}
+
+.date-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.date-card.active {
+    border-color: #007bff;
+    background: linear-gradient(135deg, rgba(0, 123, 255, 0.05) 0%, rgba(0, 123, 255, 0.02) 100%);
+}
+
+.date-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    flex: 1;
+    justify-content: center;
+}
+
+.date-card-day-of-week {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #999;
+    text-align: center;
+}
+
+.date-card-day-date {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+}
+
+.date-card.active .date-card-day-of-week {
+    color: #007bff;
+}
+
+.date-card.active .date-card-day-date {
+    color: #007bff;
+}
+
+.date-card-indicator {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.date-card.active .date-card-indicator {
+    opacity: 1;
+    color: #007bff;
+}
+
+/* Theater Selection Section */
+.theater-selection-section {
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+}
+
+.section-header {
+    margin-bottom: 2rem;
+}
+
+.section-header h2 {
+    font-size: 1.8rem;
+    color: #333;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+.section-subtitle {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.theater-scroll-container {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    scroll-behavior: smooth;
+}
+
+.theater-scroll-container::-webkit-scrollbar {
+    height: 6px;
+}
+
+.theater-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.theater-scroll-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.theater-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+.theater-card {
+    flex: 0 0 auto;
+    width: 320px;
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+}
+
+.theater-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.theater-card.active {
+    border-color: #007bff;
+    background: linear-gradient(135deg, rgba(0, 123, 255, 0.05) 0%, rgba(0, 123, 255, 0.02) 100%);
+}
+
+.theater-card-content {
+    margin-bottom: 1rem;
+}
+
+.theater-card-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 0.75rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.theater-card-address {
+    font-size: 0.9rem;
+    color: #999;
+    margin: 0 0 1rem 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    line-height: 1.4;
+}
+
+.theater-card-footer {
+    padding-top: 1rem;
+    border-top: 1px solid #f0f0f0;
+}
+
+.showing-count {
+    display: inline-block;
+    background: #f0f0f0;
+    color: #666;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.theater-card.active .showing-count {
+    background: #007bff;
+    color: white;
+}
+
+.theater-card-indicator {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.theater-card.active .theater-card-indicator {
+    opacity: 1;
+    color: #007bff;
+}
+
+/* Showing Times Section */
+.showing-times-section {
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+}
+
+/* Showings Container */
+.showings-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.showing-price-compact .price-label {
+    color: #999;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.showing-price-compact .price-value {
+    color: #28a745;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.showing-price-compact .currency {
+    color: #666;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Seats Compact */
+.showing-seats-compact {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    font-size: 0.85rem;
+}
+
+.seats-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #666;
+    font-weight: 500;
+}
+
+.seats-label i {
+    font-size: 0.9rem;
+}
+
+.showing-item-compact:hover .seats-label {
+    color: #007bff;
+}
+
+.showing-item-compact.low-availability .seats-label {
+    color: #dc3545;
+}
+
+.seats-count {
+    background: #e9ecef;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    color: #333;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+/* Booking Button Compact */
+.btn-book-compact {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    border: none;
+    color: white;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.btn-book-compact:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0056b3 0%, #003d82 100%);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.btn-book-compact:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Showing Card - New Layout */
+.showing-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.75rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    border-left: 4px solid #28a745;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.showing-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.showing-card.low-availability {
+    border-left-color: #dc3545;
+}
+
+.showing-card-time {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: auto;
+    justify-content: center;
+}
+
+.showing-card-time i {
+    font-size: 1.75rem;
+    color: #007bff;
+}
+
+.time-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.showing-card-basic-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+}
+
+.showing-price {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.price-label {
+    color: #999;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.price-value {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #28a745;
+}
+
+.currency {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.showing-seats {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    justify-content: center;
+}
+
+.seats-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #666;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.seats-label i {
+    font-size: 1.1rem;
+}
+
+.showing-card.low-availability .seats-label {
+    color: #dc3545;
+}
+
+.seats-count {
+    background: #e9ecef;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    color: #333;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.btn-book {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    border: none;
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    white-space: nowrap;
+    width: 100%;
+}
+
+.btn-book:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0056b3 0%, #003d82 100%);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.btn-book:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Theater Name Badge in Showing Times Section */
+.theater-name-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: white;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.empty-icon {
+    font-size: 3rem;
+    color: #ddd;
+    margin-bottom: 1rem;
+}
+
+.empty-state h5 {
+    color: #999;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: #bbb;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .movie-title {
+        font-size: 1.8rem;
+    }
+
+    .movie-poster {
+        width: 140px;
+        height: 210px;
+    }
+
+    .movie-meta {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .date-card {
+        width: 120px;
+        height: 120px;
+    }
+
+    .date-card-day-of-month {
+        font-size: 1.5rem;
+    }
+
+    .theater-card {
+        width: 280px;
+    }
+
+    .showings-container {
+        grid-template-columns: 1fr;
+    }
+
+    .showing-card {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .showing-card-basic-info {
+        flex-direction: column;
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .btn-book {
+        width: 100%;
+    }
+}

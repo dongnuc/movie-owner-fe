@@ -1,0 +1,58 @@
+<div class="register-container">
+    <div class="register-card">
+        <h1 class="register-title">Đăng Ký</h1>
+        <p class="register-subtitle">Tạo tài khoản mới để bắt đầu</p>
+
+        <div *ngIf="successMessage" class="alert alert-success">
+            {{ successMessage }}
+        </div>
+
+        <div *ngIf="errorMessage" class="alert alert-error">
+            {{ errorMessage }}
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="register-form">
+            <div class="form-group">
+                <label for="username" class="form-label">Tên Người Dùng</label>
+                <input type="text" id="username" class="form-input" placeholder="Nhập tên người dùng của bạn"
+                    [(ngModel)]="username" name="username" required />
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" id="email" class="form-input" placeholder="Nhập email của bạn" [(ngModel)]="email"
+                    name="email" required />
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Mật khẩu</label>
+                <input type="password" id="password" class="form-input" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
+                    [(ngModel)]="password" name="password" (input)="onPasswordChange()" minlength="6" required />
+            </div>
+
+            <div class="form-group" [ngClass]="{ 'form-group-error': passwordMismatchError }">
+                <label for="confirm-password" class="form-label">Xác Nhận Mật Khẩu</label>
+                <input type="password" id="confirm-password" class="form-input"
+                    [ngClass]="{ 'form-input-error': passwordMismatchError }" placeholder="Xác nhận mật khẩu"
+                    [(ngModel)]="confirmPassword" name="confirmPassword" (input)="onPasswordChange()" required />
+                <span *ngIf="passwordMismatchError" class="form-error-text">Mật khẩu xác nhận không khớp</span>
+            </div>
+
+            <div class="form-terms">
+                <input type="checkbox" id="terms" class="form-checkbox" required />
+                <label for="terms" class="form-checkbox-label">
+                    Tôi đồng ý với <a href="#" class="form-link">Điều khoản dịch vụ</a> và <a href="#"
+                        class="form-link">Chính sách bảo mật</a>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+                {{ isLoading ? 'Đang đăng ký...' : 'Đăng Ký' }}
+            </button>
+        </form>
+
+        <div class="form-footer">
+            <p>Đã có tài khoản? <a href="/login" class="form-link">Đăng nhập ngay</a></p>
+        </div>
+    </div>
+</div>

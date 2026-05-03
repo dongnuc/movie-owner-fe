@@ -1,0 +1,311 @@
+<div class="detail-container">
+    <!-- Header -->
+    <div class="detail-header">
+        <h1>Chi Tiết Rạp Chiếu</h1>
+        <button class="btn btn-back" (click)="cancel()">← Quay lại</button>
+    </div>
+
+    <!-- Error Alert -->
+    @if (error()) {
+    <div class="alert alert-error">
+        <span>{{ error() }}</span>
+        <button class="btn-close" (click)="error.set(null)">✕</button>
+    </div>
+    }
+
+    <!-- Loading Spinner -->
+    @if (isLoading()) {
+    <div class="loading-container">
+        <div class="spinner"></div>
+        <p>Đang tải thông tin rạp chiếu...</p>
+    </div>
+    }
+
+    @if (!isLoading() && originalTheater()) {
+    <!-- Form Section -->
+    <div class="form-container">
+        <div class="form-card">
+            <!-- Hidden ID -->
+            <input type="hidden" [value]="originalTheater()?.id">
+
+            <!-- Theater Name -->
+            <div class="form-group">
+                <label for="theaterName">Tên Rạp Chiếu *</label>
+                <input id="theaterName" type="text" class="form-control" placeholder="Nhập tên rạp chiếu..."
+                    [(ngModel)]="theaterName" [disabled]="isUpdating()">
+            </div>
+
+            <!-- Theater Location -->
+            <div class="form-group">
+                <label for="theaterLocation">Địa Chỉ Rạp Chiếu *</label>
+                <textarea id="theaterLocation" class="form-control" placeholder="Nhập địa chỉ rạp chiếu..."
+                    [(ngModel)]="theaterLocation" [disabled]="isUpdating()" rows="4"></textarea>
+            </div>
+
+            <!-- Status -->
+            <div class="form-group">
+                <label for="theaterStatus">Trạng Thái *</label>
+                <div class="status-wrapper">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="theaterStatus" [(ngModel)]="theaterIsActive"
+                            [disabled]="isUpdating()">
+                        <span>{{ theaterIsActive() ? '🟢 Hoạt động' : '🔴 Không hoạt động' }}</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Date Create (Read-only) -->
+            <div class="form-group">
+                <label for="dateCreate">Ngày Tạo</label>
+                <input id="dateCreate" type="text" class="form-control form-control-readonly"
+                    [value]="formatDate(originalTheater()?.dateCreate)" readonly disabled>
+            </div>
+
+            <!-- Date Update (Read-only) -->
+            <div class="form-group">
+                <label for="dateUpdate">Ngày Cập Nhật</label>
+                <input id="dateUpdate" type="text" class="form-control form-control-readonly"
+                    [value]="formatDate(originalTheater()?.dateUpdate)" readonly disabled>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button class="btn btn-secondary" (click)="resetForm()" [disabled]="isUpdating() || !hasChanges()">
+                    🔄 Đặt lại
+                </button>
+
+                <button class="btn btn-danger" (click)="cancel()" [disabled]="isUpdating()">
+                    Hủy
+                </button>
+
+                @if (hasChanges()) {
+                <button class="btn btn-primary" (click)="updateTheater()" [disabled]="isUpdating()">
+                    @if (isUpdating()) {
+                    <span>Đang cập nhật...</span>
+                    } @else {
+                    <span>💾 Cập Nhật</span>
+                    }
+                </button>
+                }
+            </div>
+
+            <!-- Changes Indicator -->
+            @if (hasChanges()) {
+            <div class="changes-info">
+                ⚠️ Có sự thay đổi chưa được lưu
+            </div>
+            }
+        </div>
+    </div>
+
+    <!-- Rooms Section -->
+    <div class="rooms-section">
+        <!-- Room Header -->
+        <div class="admin-header">
+            <h2>Quản Lý Phòng Chiếu ({{ roomTotalCount() }} phòng)</h2>
+            <button class="btn btn-primary" (click)="openCreateRoomModal()">
+                + Thêm Phòng
+            </button>
+        </div>
+
+        <!-- Room Filters -->
+        <div class="filter-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="roomSearch">Tìm Kiếm Phòng</label>
+                    <input id="roomSearch" type="text" class="input-filter" placeholder="Tìm kiếm theo tên phòng..."
+                        [value]="roomSearchQuery()" (input)="onRoomSearch($event.target.value)">
+                </div>
+
+                <div class="filter-group">
+                    <label for="roomStatusFilter">Trạng Thái</label>
+                    <select id="roomStatusFilter" class="select-filter" [value]="roomStatusFilter()"
+                        (change)="onRoomStatusFilterChangeEvent($event)">
+                        <option [attr.value]="'all'" [selected]="roomStatusFilter() === 'all'">Tất cả</option>
+                        <option [attr.value]="'active'" [selected]="roomStatusFilter() === 'active'">Hoạt động</option>
+                        <option [attr.value]="'inactive'" [selected]="roomStatusFilter() === 'inactive'">Không hoạt
+                            động</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="roomPageSize">Số Hàng Mỗi Trang</label>
+                    <select id="roomPageSize" class="select-filter" [value]="roomPageSize()"
+                        (change)="onRoomPageSizeChangeEvent($event)">
+                        <option [attr.value]="5">5</option>
+                        <option [attr.value]="10">10</option>
+                        <option [attr.value]="25">25</option>
+                        <option [attr.value]="50">50</option>
+                    </select>
+                </div>
+            </div>
+            <div class="results-info">
+                Hiển thị {{ roomStartIndex() }} đến {{ roomEndIndex() }} trong tổng số {{ roomTotalCount() }} phòng
+            </div>
+        </div>
+
+        <!-- Rooms Loading -->
+        @if (roomsLoading()) {
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <p>Đang tải danh sách phòng...</p>
+        </div>
+        }
+
+        <!-- Rooms Table -->
+        @if (!roomsLoading()) {
+        <div class="table-section">
+            @if (filteredRooms().length > 0) {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th class="col-stt">STT</th>
+                        <th class="col-room-name">Tên Phòng</th>
+                        <th class="col-room-seat">Tổng Ghế</th>
+                        <th class="col-room-row">Hàng</th>
+                        <th class="col-room-col">Cột</th>
+                        <th class="col-room-status">Trạng Thái</th>
+                        <th class="col-room-actions">Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (room of filteredRooms(); let i = $index; track room.id) {
+                    <tr [class.inactive-row]="!room.isActive">
+                        <td class="col-stt">{{ roomStartIndex() + i }}</td>
+                        <td class="col-room-name">{{ room.name }}</td>
+                        <td class="col-room-seat">{{ room.totalSeat }}</td>
+                        <td class="col-room-row">{{ room.totalRow }}</td>
+                        <td class="col-room-col">{{ room.totalCol }}</td>
+                        <td class="col-room-status">
+                            <span class="status-badge" [class.active]="room.isActive" [class.inactive]="!room.isActive">
+                                {{ room.isActive ? '🟢 Hoạt động' : '🔴 Không hoạt động' }}
+                            </span>
+                        </td>
+                        <td class="col-room-actions">
+                            <button class="btn btn-sm btn-details" (click)="openRoomDetails(room)" title="Xem chi tiết">
+                                👁️ Chi tiết
+                            </button>
+                            <button class="btn btn-sm btn-toggle" [class.btn-deactivate]="room.isActive"
+                                [class.btn-activate]="!room.isActive" (click)="toggleRoomStatus(room)"
+                                [disabled]="togglingRoomId() === room.id"
+                                [title]="room.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'">
+                                @if (togglingRoomId() === room.id) {
+                                <span>⏳ Cập nhật...</span>
+                                } @else {
+                                <span>{{ room.isActive ? 'Vô hiệu hóa' : 'Kích hoạt' }}</span>
+                                }
+                            </button>
+                            <button class="btn btn-sm btn-details" (click)="deleteRoom(room)" title="Xóa">
+                                🗑️ Xóa
+                            </button>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            } @else {
+            <div class="no-results">
+                <div class="no-results-icon">📭</div>
+                <h2>Không có phòng nào</h2>
+                <p>Không tìm thấy phòng phù hợp với tiêu chí tìm kiếm của bạn</p>
+            </div>
+            }
+        </div>
+
+        <!-- Rooms Pagination -->
+        @if (filteredRooms().length > 0) {
+        <div class="pagination-section">
+            <div class="pagination-info">
+                Trang {{ roomCurrentPage() }} của {{ roomTotalPages() }}
+            </div>
+            <div class="pagination-controls">
+                <button class="btn btn-pagination" (click)="previousRoomPage()" [disabled]="!roomHasPreviousPage()">
+                    ← Trước
+                </button>
+                <div class="page-numbers">
+                    @for (page of [].constructor(roomTotalPages()); let i = $index; track i) {
+                    <button class="page-btn" [class.active]="roomCurrentPage() === i + 1" (click)="goToRoomPage(i + 1)">
+                        {{ i + 1 }}
+                    </button>
+                    }
+                </div>
+                <button class="btn btn-pagination" (click)="nextRoomPage()" [disabled]="!roomHasNextPage()">
+                    Sau →
+                </button>
+            </div>
+        </div>
+        }
+        }
+    </div>
+    }
+
+    <!-- Room Create Modal -->
+    @if (isRoomModalOpen()) {
+    <div class="modal-backdrop" (click)="closeRoomModal()">
+        <div class="modal-container">
+            <div class="modal-dialog" (click)="$event.stopPropagation()">
+                <div class="modal-header">
+                    <h2>Thêm Phòng Mới</h2>
+                    <button class="modal-close-btn" (click)="closeRoomModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    @if (roomModalError()) {
+                    <div class="alert alert-error" style="margin-bottom: 1rem;">
+                        <span>{{ roomModalError() }}</span>
+                    </div>
+                    }
+
+                    <div class="form-group">
+                        <label for="newRoomName">Tên Phòng *</label>
+                        <input id="newRoomName" type="text" class="form-control" placeholder="Ví dụ: Room 01"
+                            [(ngModel)]="newRoomName" [disabled]="isCreatingRoom()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newRoomTotalRow">Số Hàng Ghế *</label>
+                        <input id="newRoomTotalRow" type="number" class="form-control" placeholder="Nhập số hàng"
+                            [(ngModel)]="newRoomTotalRow" [disabled]="isCreatingRoom()" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newRoomTotalCol">Số Cột Ghế *</label>
+                        <input id="newRoomTotalCol" type="number" class="form-control" placeholder="Nhập số cột"
+                            [(ngModel)]="newRoomTotalCol" [disabled]="isCreatingRoom()" min="1">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" (click)="closeRoomModal()" [disabled]="isCreatingRoom()">
+                        Hủy
+                    </button>
+                    <button class="btn btn-primary" (click)="submitCreateRoom()" [disabled]="isCreatingRoom()">
+                        @if (isCreatingRoom()) {
+                        <span>Đang tạo...</span>
+                        } @else {
+                        <span>Tạo Phòng</span>
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Room Details Modal -->
+    @if (isRoomDetailsOpen() && selectedRoom()) {
+    <div class="modal-backdrop" (click)="closeRoomDetails()">
+        <div class="modal-container modal-large" (click)="$event.stopPropagation()">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h2>Chi Tiết Phòng - {{ selectedRoom()?.name }}</h2>
+                    <button class="modal-close-btn" (click)="closeRoomDetails()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <app-room-with-seats [room]="selectedRoom()!" [theaterId]="originalTheater()?.id!"
+                        (onClose)="closeRoomDetails()">
+                    </app-room-with-seats>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,285 @@
+<div class="room-with-seats-container">
+    <!-- Loading -->
+    @if (isLoading()) {
+    <div class="loading-container">
+        <div class="spinner"></div>
+        <p>Đang tải thông tin phòng...</p>
+    </div>
+    }
+
+    <!-- Error -->
+    @if (error()) {
+    <div class="alert alert-error">
+        <span>{{ error() }}</span>
+        <button class="btn-close" (click)="error.set(null)">✕</button>
+    </div>
+    }
+
+    @if (hasRoomDataLoaded() && !isLoading()) {
+    <div class="room-details-wrapper">
+        <!-- Room Info Section -->
+        <div class="room-info-section">
+            <h3>Thông Tin Phòng</h3>
+
+            @if (!isEditingRoom()) {
+            <div class="info-display">
+                <div class="info-row">
+                    <label>Tên Phòng:</label>
+                    <span>{{ roomData()?.name }}</span>
+                </div>
+                <div class="info-row">
+                    <label>Tổng Ghế:</label>
+                    <span>{{ roomData()?.totalSeat }}</span>
+                </div>
+                <div class="info-row">
+                    <label>Số Hàng:</label>
+                    <span>{{ roomData()?.totalRow }}</span>
+                </div>
+                <div class="info-row">
+                    <label>Số Cột:</label>
+                    <span>{{ roomData()?.totalCol }}</span>
+                </div>
+                <div class="info-row">
+                    <label>Trạng Thái:</label>
+                    <span class="status-badge" [class.active]="roomData()?.isActive"
+                        [class.inactive]="!roomData()?.isActive">
+                        {{ roomData()?.isActive ? '🟢 Hoạt động' : '🔴 Không hoạt động' }}
+                    </span>
+                </div>
+                <div class="info-actions">
+                    <button class="btn btn-sm btn-primary" (click)="startEditRoom()">
+                        ✏️ Chỉnh Sửa
+                    </button>
+                    <button class="btn btn-sm btn-danger" (click)="close()">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+            } @else {
+            <div class="info-edit">
+                <div class="form-group">
+                    <label for="editRoomName">Tên Phòng *</label>
+                    <input id="editRoomName" type="text" class="form-control" [(ngModel)]="editRoomName"
+                        [disabled]="isUpdatingRoom()">
+                </div>
+
+                <div class="form-group">
+                    <label for="editRoomTotalRow">Số Hàng *</label>
+                    <input id="editRoomTotalRow" type="number" class="form-control" [(ngModel)]="editRoomTotalRow"
+                        [disabled]="isUpdatingRoom()" min="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="editRoomTotalCol">Số Cột *</label>
+                    <input id="editRoomTotalCol" type="number" class="form-control" [(ngModel)]="editRoomTotalCol"
+                        [disabled]="isUpdatingRoom()" min="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="editRoomIsActive">Trạng Thái</label>
+                    <label class="checkbox-label">
+                        <input id="editRoomIsActive" type="checkbox" [(ngModel)]="editRoomIsActive"
+                            [disabled]="isUpdatingRoom()">
+                        <span>{{ editRoomIsActive() ? '🟢 Hoạt động' : '🔴 Không hoạt động' }}</span>
+                    </label>
+                </div>
+
+                <div class="info-actions">
+                    <button class="btn btn-sm btn-secondary" (click)="cancelEditRoom()" [disabled]="isUpdatingRoom()">
+                        Hủy
+                    </button>
+                    <button class="btn btn-sm btn-primary" (click)="updateRoomDetails()" [disabled]="isUpdatingRoom()">
+                        @if (isUpdatingRoom()) {
+                        <span>Đang cập nhật...</span>
+                        } @else {
+                        <span>💾 Lưu</span>
+                        }
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+
+        <!-- Seat Layout and Details -->
+        <div class="seat-management-section">
+            <!-- Seat Management Controls -->
+            @if (seatLayout().length > 0) {
+            <div class="seat-management-controls">
+                <div class="controls-left">
+                    <button class="btn btn-sm" [class.btn-primary]="!coupleMode()" [class.btn-warning]="coupleMode()"
+                        (click)="toggleCoupleMode()" [disabled]="isUpdatingSeats()">
+                        @if (coupleMode()) {
+                        <span>🔗 Chế độ Couple: ON</span>
+                        } @else {
+                        <span>🔗 Tạo Ghế Couple</span>
+                        }
+                    </button>
+                </div>
+
+                <div class="controls-right">
+                    @if (hasModifiedSeats()) {
+                    <span class="modified-count">{{ modifiedSeats().length }} ghế thay đổi</span>
+                    <button class="btn btn-sm btn-success" (click)="saveModifiedSeats()"
+                        [disabled]="isUpdatingSeats() || modifiedSeats().length === 0">
+                        @if (isUpdatingSeats()) {
+                        <span>Đang cập nhật...</span>
+                        } @else {
+                        <span>💾 Lưu thay đổi</span>
+                        }
+                    </button>
+                    <button class="btn btn-sm btn-secondary" (click)="resetChanges()"
+                        [disabled]="isUpdatingSeats() || modifiedSeats().length === 0">
+                        ↺ Hủy bỏ
+                    </button>
+                    }
+                </div>
+            </div>
+            }
+
+            <!-- Couple Mode Info -->
+            @if (coupleMode() && coupleSelection().length > 0) {
+            <div class="couple-selection-info">
+                <p>Chọn 2 ghế liền kề cùng hàng để tạo ghế Couple</p>
+                <p>Ghế đã chọn:
+                    @for (seat of coupleSelection(); track seat.seatIds[0]) {
+                    <span class="badge">{{ seat.rowName }}{{ seat.displayNumber }}</span>
+                    }
+                </p>
+            </div>
+            }
+
+            <div class="seat-grid-container">
+                <h3>Bố Cục Ghế Ngồi</h3>
+
+                <!-- Screen -->
+                <div class="theater-screen">
+                    <span>MÀNG CHIẾU</span>
+                </div>
+
+                @if (seatLayout().length === 0) {
+                <div style="text-align: center; padding: 2rem; background-color: #f8f9fa; border-radius: 8px;">
+                    <p style="font-size: 1rem; color: #7f8c8d; margin-bottom: 1rem;">
+                        🪑 Phòng chưa có ghế ngồi. Nhấp nút bên dưới để tạo ghế dựa trên số hàng và cột
+                    </p>
+                    <button class="btn btn-primary" (click)="createSeatsForRoom()" [disabled]="isCreatingSeats()">
+                        @if (isCreatingSeats()) {
+                        <span>⏳ Đang tạo...</span>
+                        } @else {
+                        <span>➕ Tạo Ghế</span>
+                        }
+                    </button>
+                </div>
+                } @else {
+                <div class="seat-grid">
+                    <div class="seat-row-header"></div>
+                    @for (col of [].constructor(10); let c = $index; track c) {
+                    <div class="col-header">{{ c + 1 }}</div>
+                    }
+                </div>
+
+                @for (row of seatLayout(); let r = $index; track r) {
+                <div class="seat-row">
+                    <div class="row-header">{{ row[0]?.rowName || getRowName(r) }}</div>
+                    @for (seat of row; track seat.seatIds[0]) {
+                    <button [class]="getSeatClass(seat)" (click)="selectSeat(seat)"
+                        [style.grid-column]="'span ' + (seat.colSpan || 1)"
+                        [title]="seat.rowName + seat.displayNumber + ' - ' + seat.seatTypeName">
+                        {{ seat.displayNumber }}
+                    </button>
+                    }
+                </div>
+                }
+                }
+            </div>
+
+            <!-- Seat Details Panel -->
+            <div class="seat-details-panel">
+                <h3>Chi Tiết Ghế</h3>
+                @if (selectedSeat()) {
+                <div class="seat-info">
+                    <div class="info-row">
+                        <label>Vị Trí:</label>
+                        <span>{{ selectedSeat()?.rowName }}{{ selectedSeat()?.displayNumber }}</span>
+                    </div>
+
+                    @if (selectedSeat()?.isChanged) {
+                    <div class="info-row changed-indicator">
+                        <span class="badge-changed">🔄 Ghế này đã thay đổi</span>
+                    </div>
+                    }
+
+                    <div class="form-group">
+                        <label for="seatStatus">Trạng Thái Ghế *</label>
+                        <select id="seatStatus" class="form-control" [(ngModel)]="selectedSeatStatus"
+                            (change)="updateSeatStatus()">
+                            <option [value]="1">🟢 Hoạt động</option>
+                            <option [value]="2">🔴 Hỏng</option>
+                            <option [value]="3">⚪ Không sử dụng</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="seatType">Loại Ghế *</label>
+                        <select id="seatType" class="form-control" [(ngModel)]="selectedSeatType"
+                            (change)="updateSeatType()">
+                            @for (seatType of seatTypes(); track seatType.id) {
+                            <option [value]="seatType.name">{{ seatType.name }} (+{{
+                                seatType.surcharge.toLocaleString('vi-VN') }} VNĐ)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="info-row">
+                        <label>Loại Ghế Hiện Tại:</label>
+                        <span>{{ selectedSeat()?.seatTypeName }}</span>
+                    </div>
+                </div>
+                } @else if (coupleMode()) {
+                <div class="no-selection">
+                    <p>🔗 Chế độ Couple: Chọn 2 ghế liền kề cùng hàng</p>
+                </div>
+                } @else {
+                <div class="no-selection">
+                    <p>Chọn một ghế để xem chi tiết</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <h3>Chú Thích</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <span class="legend-seat seat-active">1</span>
+                    <label>Ghế Hoạt động</label>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-seat seat-broken">2</span>
+                    <label>Ghế Hỏng</label>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-seat seat-none">3</span>
+                    <label>Không Sử Dụng</label>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-seat seat-regular">R</span>
+                    <label>Regular</label>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-seat seat-vip">V</span>
+                    <label>VIP</label>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-seat seat-couple">C</span>
+                    <label>Couple</label>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-seat seat-changed">✓</span>
+                    <label>Ghế thay đổi</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

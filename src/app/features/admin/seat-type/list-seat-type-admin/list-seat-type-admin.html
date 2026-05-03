@@ -1,0 +1,234 @@
+<div class="seat-type-admin-container">
+    <!-- Header -->
+    <div class="admin-header">
+        <div class="header-title">
+            <h2>Quản Lý Loại Ghế</h2>
+            <p class="text-muted">Tổng cộng: {{ totalCount() }} loại ghế</p>
+        </div>
+        <button class="btn btn-primary btn-lg" (click)="openCreateModal()" title="Tạo loại ghế mới">
+            <i class="fa fa-plus"></i> Tạo Loại Ghế
+        </button>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-group search-group">
+            <label>Tìm kiếm:</label>
+            <input type="text" class="form-control" placeholder="Nhập tên loại ghế..."
+                (keyup)="onSearch($event.target.value)" [value]="searchQuery()" />
+        </div>
+
+        <div class="filter-group">
+            <label>Trạng thái:</label>
+            <select class="form-control" (change)="onStatusFilterChange($any($event.target).value)">
+                <option value="all" [selected]="statusFilter() === 'all'">Tất cả</option>
+                <option value="active" [selected]="statusFilter() === 'active'">Hoạt động</option>
+                <option value="inactive" [selected]="statusFilter() === 'inactive'">Vô hiệu hóa</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Hiển thị trên trang:</label>
+            <select class="form-control" (change)="onPageSizeChange(+$any($event.target).value)">
+                <option value="5" [selected]="pageSize() === 5">5</option>
+                <option value="10" [selected]="pageSize() === 10">10</option>
+                <option value="20" [selected]="pageSize() === 20">20</option>
+                <option value="50" [selected]="pageSize() === 50">50</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (error()) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fa fa-exclamation-circle"></i> {{ error() }}
+    </div>
+    }
+
+    <!-- Loading -->
+    @if (isLoading()) {
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Đang tải...</span>
+        </div>
+        <p class="mt-2 text-muted">Đang tải danh sách loại ghế...</p>
+    </div>
+    }
+
+    <!-- Table -->
+    @if (!isLoading() && filteredSeatTypes().length > 0) {
+    <div class="table-responsive">
+        <table class="table table-hover table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 50px">STT</th>
+                    <th>Tên Loại Ghế</th>
+                    <th>Phí Thêm</th>
+                    <th style="width: 120px">Trạng Thái</th>
+                    <th>Ngày Tạo</th>
+                    <th style="width: 160px">Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (seatType of displayedSeatTypes(); let i = $index; track seatType.id) {
+                <tr [class.inactive-row]="!seatType.isActive">
+                    <td class="text-center">{{ startIndex() + i }}</td>
+                    <td>
+                        <strong>{{ seatType.name }}</strong>
+                    </td>
+                    <td>
+                        <span class="badge bg-info">{{ (seatType.surcharge | number: '1.0-0') }} ₫</span>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm" [class.btn-success]="seatType.isActive"
+                            [class.btn-secondary]="!seatType.isActive" (click)="toggleStatus(seatType)"
+                            [disabled]="togglingId() === seatType.id" title="Click để thay đổi trạng thái">
+                            @if (togglingId() === seatType.id) {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            }
+                            {{ seatType.isActive ? 'Hoạt động' : 'Vô hiệu' }}
+                        </button>
+                    </td>
+                    <td>
+                        <small class="text-muted">{{ seatType.dateCreate | date: 'dd/MM/yyyy HH:mm' }}</small>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-2 justify-content-center" style="flex-wrap: wrap;">
+                            <button class="btn btn-sm btn-outline-warning" (click)="editSeatType(seatType)"
+                                title="Chỉnh sửa"
+                                style="display: flex; align-items: center; gap: 0.3rem; white-space: nowrap;">
+                                <i class="fa fa-edit"></i>
+                                <span>Sửa</span>
+                            </button>
+                            <!-- Toggle Status Button -->
+                            <button class="btn btn-sm" [class.btn-outline-danger]="seatType.isActive"
+                                [class.btn-outline-success]="!seatType.isActive" (click)="toggleStatus(seatType)"
+                                [disabled]="togglingId() === seatType.id"
+                                [title]="seatType.isActive ? 'Vô Hiệu Hóa' : 'Kích Hoạt'"
+                                style="display: flex; align-items: center; gap: 0.3rem; white-space: nowrap;">
+                                @if (togglingId() === seatType.id) {
+                                <span class="spinner-border spinner-border-sm" role="status"></span>
+                                } @else {
+                                @if (seatType.isActive) {
+                                <i class="fa fa-power-off"></i>
+                                <span>Vô Hiệu</span>
+                                } @else {
+                                <i class="fa fa-check-circle"></i>
+                                <span>Kích Hoạt</span>
+                                }
+                                }
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" (click)="deleteSeatType(seatType)" title="Xóa"
+                                style="display: flex; align-items: center; gap: 0.3rem; white-space: nowrap;">
+                                <i class="fa fa-trash"></i>
+                                <span>Xóa</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+
+    <!-- Empty State -->
+    @if (!isLoading() && filteredSeatTypes().length === 0 && !error()) {
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fa fa-chair"></i>
+        </div>
+        <h5>Không có loại ghế</h5>
+        <p class="text-muted">
+            @if (searchQuery() || statusFilter() !== 'all') {
+            Không tìm thấy loại ghế phù hợp với bộ lọc hiện tại.
+            } @else {
+            Hãy tạo loại ghế đầu tiên của bạn.
+            }
+        </p>
+    </div>
+    }
+
+    <!-- Pagination -->
+    @if (totalPages() > 1) {
+    <div class="pagination-section">
+        <div class="pagination-info">
+            Hiển thị {{ startIndex() }} - {{ endIndex() }} trong {{ totalCount() }} loại ghế
+        </div>
+
+        <nav>
+            <ul class="pagination">
+                <li class="page-item" [class.disabled]="!hasPreviousPage()">
+                    <button class="page-link" (click)="previousPage()" [disabled]="!hasPreviousPage()">
+                        Trước
+                    </button>
+                </li>
+
+                @for (page of [].constructor(totalPages()); let i = $index; track i) {
+                @if (i + 1 >= currentPage() - 2 && i + 1 <= currentPage() + 2) { <li class="page-item"
+                    [class.active]="i + 1 === currentPage()">
+                    <button class="page-link" (click)="goToPage(i + 1)">{{ i + 1 }}</button>
+                    </li>
+                    }
+                    }
+
+                    <li class="page-item" [class.disabled]="!hasNextPage()">
+                        <button class="page-link" (click)="nextPage()" [disabled]="!hasNextPage()">
+                            Tiếp
+                        </button>
+                    </li>
+            </ul>
+        </nav>
+    </div>
+    }
+
+    <!-- Modal for Create/Edit -->
+    @if (isModalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()"></div>
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tạo Loại Ghế Mới</h5>
+                <button type="button" class="btn-close" (click)="closeModal()" aria-label="Đóng"></button>
+            </div>
+
+            <div class="modal-body">
+                @if (modalError()) {
+                <div class="alert alert-danger" role="alert">
+                    <i class="fa fa-exclamation-circle"></i> {{ modalError() }}
+                </div>
+                }
+
+                <div class="form-group mb-3">
+                    <label for="seatTypeName" class="form-label">Tên Loại Ghế <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="seatTypeName" [(ngModel)]="newSeatTypeName"
+                        placeholder="VD: Ghế Thường, Ghế VIP..." />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="seatTypeSurcharge" class="form-label">Phí Thêm (₫) <span
+                            class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="seatTypeSurcharge" [(ngModel)]="newSeatTypeSurcharge"
+                        min="0" placeholder="0" />
+                    <small class="form-text text-muted">Phí thêm khi mua vé cho loại ghế này (0 = không có phí
+                        thêm)</small>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="closeModal()" [disabled]="isCreating()">
+                    Hủy
+                </button>
+                <button type="button" class="btn btn-primary" (click)="submitForm()" [disabled]="isCreating()">
+                    @if (isCreating()) {
+                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                    Đang xử lý...
+                    } @else {
+                    Tạo
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

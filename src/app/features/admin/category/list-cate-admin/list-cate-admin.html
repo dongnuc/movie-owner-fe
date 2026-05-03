@@ -1,0 +1,206 @@
+<div class="admin-container">
+    <!-- Header with Add Button -->
+    <div class="admin-header">
+        <h1>Quản Lý Thể Loại</h1>
+        <button class="btn btn-primary" (click)="addCategory()">+ Thêm Mới</button>
+    </div>
+
+    <!-- Error Alert -->
+    @if (error()) {
+    <div class="alert alert-error">
+        <span>{{ error() }}</span>
+        <button class="btn-close" (click)="error.set(null)">✕</button>
+    </div>
+    }
+
+    <!-- Loading Spinner -->
+    @if (isLoading()) {
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Đang tải danh sách...</p>
+    </div>
+    }
+
+    @if (!isLoading()) {
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="search">Tìm kiếm:</label>
+                <input id="search" type="text" class="input-filter" placeholder="Tìm theo tên thể loại..."
+                    [(ngModel)]="searchQuery" (change)="onSearch(searchQuery())">
+            </div>
+
+            <div class="filter-group">
+                <label for="status">Trạng thái:</label>
+                <select id="status" class="select-filter" [attr.value]="statusFilter()"
+                    (change)="onStatusFilterChange($any($event.target).value)">
+                    <option value="all" [selected]="statusFilter() === 'all'">Tất cả</option>
+                    <option value="active" [selected]="statusFilter() === 'active'">Hoạt động</option>
+                    <option value="inactive" [selected]="statusFilter() === 'inactive'">Không hoạt động</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="pageSize">Hiển thị:</label>
+                <select id="pageSize" class="select-filter" [attr.value]="pageSize()"
+                    (change)="onPageSizeChange(+$any($event.target).value)">
+                    <option value="5" [selected]="pageSize() === 5">5 mục/trang</option>
+                    <option value="10" [selected]="pageSize() === 10">10 mục/trang</option>
+                    <option value="25" [selected]="pageSize() === 25">25 mục/trang</option>
+                    <option value="50" [selected]="pageSize() === 50">50 mục/trang</option>
+                </select>
+            </div>
+
+            <div class="filter-group filter-actions">
+                <button class="btn btn-secondary" (click)="resetFilters()">🔄 Đặt lại</button>
+            </div>
+        </div>
+
+        <div class="results-info">
+            Hiển thị <strong>{{ startIndex() }}-{{ endIndex() }}</strong> / <strong>{{ totalCount() }}</strong> kết quả
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    @if (displayedCategories().length > 0) {
+    <div class="table-section">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="col-stt">STT</th>
+                    <th class="col-name">Tên Thể Loại</th>
+                    <th class="col-status">Trạng Thái</th>
+                    <th class="col-actions">Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (category of displayedCategories(); let i = $index; track category.id) {
+                <tr [class.inactive-row]="category.status === 'inactive'">
+                    <td class="col-stt">{{ startIndex() + i }}</td>
+                    <td class="col-name">
+                        <strong>{{ category.name }}</strong>
+                    </td>
+                    <td class="col-status">
+                        <span [class.status-badge]="true" [class.active]="category.status === 'active'"
+                            [class.inactive]="category.status === 'inactive'">
+                            {{ category.status === 'active' ? '🟢 Hoạt động' : '🔴 Không hoạt động' }}
+                        </span>
+                    </td>
+                    <td class="col-actions">
+                        <button class="btn btn-sm btn-edit" (click)="viewCategoryDetail(category.id)" title="Chỉnh sửa">
+                            ✏️ Chỉnh sửa
+                        </button>
+                        <button class="btn btn-sm btn-toggle" [class.btn-deactivate]="category.status === 'active'"
+                            [class.btn-activate]="category.status === 'inactive'" (click)="toggleStatus(category)"
+                            [disabled]="togglingCategoryId() === category.id"
+                            [title]="category.status === 'active' ? 'Vô hiệu hóa' : 'Kích hoạt'">
+                            @if (togglingCategoryId() === category.id) {
+                            <span>⏳ Cập nhật...</span>
+                            } @else {
+                            <span>{{ category.status === 'active' ? 'Vô hiệu hóa' : 'Kích hoạt' }}</span>
+                            }
+                        </button>
+                        <button class="btn btn-sm btn-details" (click)="deleteCategory(category.id)" title="Xóa">
+                            🗑️ Xóa
+                        </button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section">
+        <div class="pagination-info">
+            Trang <strong>{{ currentPage() }}</strong> / <strong>{{ totalPages() }}</strong>
+            (Hiển thị {{ displayedCategories().length }} / {{ totalCount() }} kết quả)
+        </div>
+
+        <div class="pagination-controls">
+            <button class="btn btn-pagination" (click)="previousPage()" [disabled]="!hasPreviousPage()">
+                ← Trang trước
+            </button>
+
+            <div class="page-numbers">
+                @for (page of [1, 2, 3, 4, 5]; track page) {
+                @if (page <= totalPages()) { <button class="page-btn" [class.active]="page === currentPage()"
+                    (click)="goToPage(page)">
+                    {{ page }}
+                    </button>
+                    }
+                    }
+                    @if (totalPages() > 5) {
+                    <span class="page-ellipsis">...</span>
+                    <button class="page-btn" [class.active]="totalPages() === currentPage()"
+                        (click)="goToPage(totalPages())">
+                        {{ totalPages() }}
+                    </button>
+                    }
+            </div>
+
+            <button class="btn btn-pagination" (click)="nextPage()" [disabled]="!hasNextPage()">
+                Trang sau →
+            </button>
+        </div>
+    </div>
+    } @else {
+    <!-- No Results -->
+    <div class="no-results">
+        <div class="no-results-icon">🎬</div>
+        <h2>Không tìm thấy thể loại</h2>
+        <p>Không có thể loại nào phù hợp với bộ lọc hiện tại</p>
+    </div>
+    }
+    }
+</div>
+
+<!-- Create Category Modal -->
+@if (isModalOpen()) {
+<div class="modal-backdrop" (click)="closeCreateModal()"></div>
+<div class="modal-container">
+    <div class="modal-dialog" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2>Thêm Mới Thể Loại</h2>
+            <button class="modal-close-btn" (click)="closeCreateModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+            <!-- Error Message -->
+            @if (modalError()) {
+            <div class="alert alert-error modal-error">
+                <span>{{ modalError() }}</span>
+            </div>
+            }
+
+            <!-- Form Fields -->
+            <div class="form-group">
+                <label for="categoryName">Tên Thể Loại *</label>
+                <input id="categoryName" type="text" class="form-control" placeholder="Nhập tên thể loại..."
+                    [(ngModel)]="newCategoryName" [disabled]="isCreating()">
+            </div>
+
+            <div class="form-group">
+                <label for="categoryStatus">Trạng Thái *</label>
+                <select id="categoryStatus" class="form-control" [(ngModel)]="newCategoryStatus"
+                    [disabled]="isCreating()">
+                    <option value="active">🟢 Hoạt động</option>
+                    <option value="inactive">🔴 Không hoạt động</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="closeCreateModal()" [disabled]="isCreating()">Hủy</button>
+            <button class="btn btn-primary" (click)="submitCreateCategory()" [disabled]="isCreating()">
+                @if (isCreating()) {
+                <span>Đang tạo...</span>
+                } @else {
+                <span>✓ Tạo</span>
+                }
+            </button>
+        </div>
+    </div>
+</div>
+}

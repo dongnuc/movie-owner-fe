@@ -1,0 +1,30 @@
+<div class="confirm-email-container">
+    <div class="confirm-email-card">
+        <!-- Loading State -->
+        <div *ngIf="isLoading" class="loading-state">
+            <div class="spinner"></div>
+            <h2>Đang xác nhận email...</h2>
+            <p>Vui lòng chờ trong giây lát</p>
+        </div>
+
+        <!-- Success State -->
+        <div *ngIf="!isLoading && isSuccess" class="success-state">
+            <div class="success-icon">✓</div>
+            <h2>Xác nhận email thành công!</h2>
+            <p class="success-message">{{ message }}</p>
+            <p class="redirect-text">Bạn sẽ được chuyển hướng đến trang đăng nhập trong giây lát...</p>
+            <a href="/login" class="btn btn-primary">Quay lại Đăng Nhập</a>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="!isLoading && !isSuccess" class="error-state">
+            <div class="error-icon">✕</div>
+            <h2>Xác nhận email thất bại!</h2>
+            <p class="error-message">{{ errorMessage }}</p>
+            <div class="action-buttons">
+                <button (click)="goToLogin()" class="btn btn-primary">Quay lại Đăng Nhập</button>
+                <a href="/register" class="btn btn-secondary">Đăng Ký Lại</a>
+            </div>
+        </div>
+    </div>
+</div>

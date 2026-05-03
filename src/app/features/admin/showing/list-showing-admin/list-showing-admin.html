@@ -1,0 +1,167 @@
+<div class="admin-container">
+    <!-- Header -->
+    <div class="admin-header">
+        <div class="header-left">
+            <button class="btn btn-back" (click)="goBack()" title="Quay lại">← Quay lại</button>
+            <h1>Quản Lý Lịch Chiếu</h1>
+        </div>
+        <button class="btn btn-primary">+ Thêm Mới</button>
+    </div>
+
+    <!-- Error Alert -->
+    @if (error()) {
+    <div class="alert alert-error">
+        <span>{{ error() }}</span>
+        <button class="btn-close" (click)="error.set(null)">✕</button>
+    </div>
+    }
+
+    <!-- Loading Spinner -->
+    @if (isLoading()) {
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Đang tải danh sách lịch chiếu...</p>
+    </div>
+    }
+
+    @if (!isLoading()) {
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-row">
+            <!-- Search Movie Title -->
+            <div class="filter-group">
+                <label for="search-movie">Tên phim:</label>
+                <input id="search-movie" type="text" class="input-filter" placeholder="Tìm theo tên phim..."
+                    [value]="searchMovieTitle()" (change)="onSearchMovieTitle($any($event.target).value)">
+            </div>
+
+            <!-- Search Time Start -->
+            <div class="filter-group">
+                <label for="search-time">Thời gian chiếu:</label>
+                <input id="search-time" type="text" class="input-filter" placeholder="Tìm theo thời gian..."
+                    [value]="searchTimeStart()" (change)="onSearchTimeStart($any($event.target).value)">
+            </div>
+
+            <!-- Active Filter -->
+            <div class="filter-group">
+                <label for="active">Trạng thái:</label>
+                <select id="active" class="select-filter" [value]="isActiveFilter()"
+                    (change)="onIsActiveFilterChange($any($event.target).value)">
+                    <option value="all">Tất cả</option>
+                    <option value="true">Hoạt động</option>
+                    <option value="false">Không hoạt động</option>
+                </select>
+            </div>
+
+            <!-- Reset Button -->
+            <div class="filter-group filter-actions">
+                <button class="btn btn-secondary" (click)="resetFilters()">🔄 Đặt lại</button>
+            </div>
+        </div>
+
+        <!-- Results Info -->
+        <div class="results-info">
+            Tìm thấy <strong>{{ totalCount() }}</strong> kết quả (Trang <strong>{{ currentPage() }}</strong> /
+            <strong>{{ totalPages() }}</strong>)
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    @if (displayedShowings().length > 0) {
+    <div class="table-section">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th class="col-stt">STT</th>
+                    <th class="col-movie">Tên Phim</th>
+                    <th class="col-room">Phòng</th>
+                    <th class="col-time">Giờ Chiếu</th>
+                    <th class="col-date">Ngày Chiếu</th>
+                    <th class="col-price">Giá Vé</th>
+                    <th class="col-tickets">Vé/Người</th>
+                    <th class="col-status">Trạng Thái</th>
+                    <th class="col-actions">Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (showing of displayedShowings(); let i = $index; track showing.id) {
+                <tr [class.inactive-row]="!showing.isActive">
+                    <td class="col-stt">{{ startIndex() + i }}</td>
+                    <td class="col-movie">
+                        <strong>{{ showing.movieTitle }}</strong>
+                    </td>
+                    <td class="col-room">{{ showing.roomName }}</td>
+                    <td class="col-time">{{ formatTime(showing.timeStart) }}</td>
+                    <td class="col-date">{{ formatDate(showing.timeStart) }}</td>
+                    <td class="col-price">{{ formatPrice(showing.price) }}</td>
+                    <td class="col-tickets">{{ showing.maxTicketsPerUser }}</td>
+                    <td class="col-status">
+                        <span [class.status-badge]="true" [class.active]="showing.isActive"
+                            [class.inactive]="!showing.isActive">
+                            {{ showing.isActive ? '🟢 Hoạt động' : '🔴 Không hoạt động' }}
+                        </span>
+                    </td>
+                    <td class="col-actions">
+                        <button class="btn btn-sm btn-edit" (click)="viewDetails(showing)" title="Chỉnh sửa">
+                            ✏️ Chi tiết
+                        </button>
+                        <button class="btn btn-sm btn-toggle" [class.btn-deactivate]="showing.isActive"
+                            [class.btn-activate]="!showing.isActive" (click)="toggleStatus(showing)"
+                            [title]="showing.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'">
+                            {{ showing.isActive ? 'Vô hiệu hóa' : 'Kích hoạt' }}
+                        </button>
+                        <button class="btn btn-sm btn-danger" (click)="deleteShowing(showing)" title="Xóa">
+                            🗑️ Xóa
+                        </button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section">
+        <div class="pagination-info">
+            Trang <strong>{{ currentPage() }}</strong> / <strong>{{ totalPages() }}</strong>
+            (Hiển thị {{ displayedShowings().length }} / {{ totalCount() }} kết quả)
+        </div>
+
+        <div class="pagination-controls">
+            <button class="btn btn-pagination" (click)="previousPage()" [disabled]="!hasPreviousPage()">
+                ← Trang trước
+            </button>
+
+            <div class="page-numbers">
+                @for (page of [1, 2, 3, 4, 5]; track page) {
+                @if (page <= totalPages()) { <button class="page-btn" [class.active]="page === currentPage()"
+                    (click)="goToPage(page)">
+                    {{ page }}
+                    </button>
+                    }
+                    }
+                    @if (totalPages() > 5) {
+                    <span class="page-ellipsis">...</span>
+                    <button class="page-btn" [class.active]="totalPages() === currentPage()"
+                        (click)="goToPage(totalPages())">
+                        {{ totalPages() }}
+                    </button>
+                    }
+            </div>
+
+            <button class="btn btn-pagination" (click)="nextPage()" [disabled]="!hasNextPage()">
+                Trang sau →
+            </button>
+        </div>
+    </div>
+    } @else {
+    <!-- No Results -->
+    <div class="no-results">
+        <div class="no-results-icon">📋</div>
+        <h2>Không tìm thấy dữ liệu</h2>
+        <p>Không có lịch chiếu nào phù hợp với bộ lọc hiện tại</p>
+        <button class="btn btn-primary" (click)="resetFilters()">Đặt lại bộ lọc</button>
+    </div>
+    }
+    }
+</div>

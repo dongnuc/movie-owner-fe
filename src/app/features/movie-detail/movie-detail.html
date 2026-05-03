@@ -1,0 +1,211 @@
+<div class="movie-detail-container">
+    <!-- Header with back button -->
+    <div class="detail-header">
+        <button class="btn btn-link" (click)="goBack()" title="Quay lại danh sách phim">
+            <i class="fa fa-arrow-left"></i> Quay Lại
+        </button>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Đang tải...</span>
+        </div>
+        <p class="mt-3 text-muted">Đang tải thông tin phim...</p>
+    </div>
+    }
+
+    <!-- Error State -->
+    @if (error()) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fa fa-exclamation-circle"></i> {{ error() }}
+    </div>
+    }
+
+    <!-- Movie Content -->
+    @if (!isLoading() && !error() && movie()) {
+    <div class="movie-content">
+        <!-- Movie Hero Section -->
+        <div class="movie-hero" [style.backgroundImage]="'url(assets/movies/' + movie()!.image + ')'">
+            <div class="hero-overlay">
+                <div class="hero-content">
+                    <div class="movie-poster-container">
+                        <img [src]="'assets/movies/' + movie()!.image" [alt]="movie()!.title" class="movie-poster">
+                    </div>
+                    <div class="movie-info-header">
+                        <h1 class="movie-title">{{ movie()!.title }}</h1>
+                        <p class="movie-category">
+                            <span class="badge bg-primary">{{ movie()!.categoryName }}</span>
+                        </p>
+                        <div class="movie-meta">
+                            <span class="meta-item">
+                                <i class="fa fa-clock"></i> {{ movie()!.duration }} phút
+                            </span>
+                            <span class="meta-item">
+                                <i class="fa fa-money-bill"></i> Từ {{ (movie()!.basePrice | number: '1.0-0') }} ₫
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Movie Description -->
+        <div class="movie-description-section">
+            <div class="description-card">
+                <h3>Nội Dung Phim</h3>
+                <p>{{ movie()!.description }}</p>
+            </div>
+        </div>
+
+        <!-- Date Selection Section - 7 Days Horizontal Scroll -->
+        <div class="date-selection-section">
+            <div class="section-header">
+                <h2>Chọn Ngày</h2>
+                <p class="section-subtitle">
+                    <span class="badge bg-info">14 ngày tới</span>
+                </p>
+            </div>
+
+            <div class="date-scroll-container">
+                @for (day of next7Days(); track day.date) {
+                <div class="date-card" [class.active]="selectedDate() === day.date" (click)="selectDate(day.date)">
+                    <div class="date-card-content">
+                        <div class="date-card-day-of-week">{{ day.dayOfWeek }}</div>
+                        <div class="date-card-day-date">{{ day.dayDate }}</div>
+                    </div>
+                    <div class="date-card-indicator">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Theater Selection Section for Selected Date - Horizontal Scroll -->
+        <div class="theater-selection-section">
+            <div class="section-header">
+                <h2>Chọn Rạp Chiếu Phim</h2>
+                <p class="section-subtitle">
+                    @if (selectedDate()) {
+                    <span class="badge bg-info">{{ theatersForSelectedDate().length }} rạp</span>
+                    }
+                </p>
+            </div>
+
+            @if (!selectedDate()) {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fa fa-calendar"></i>
+                </div>
+                <h5>Chọn ngày trước</h5>
+                <p class="text-muted">Vui lòng chọn ngày để xem các rạp chiếu có sẵn.</p>
+            </div>
+            } @else if (theatersForSelectedDate().length === 0) {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fa fa-ban"></i>
+                </div>
+                <h5>Không có rạp chiếu</h5>
+                <p class="text-muted">Ngày này không có rạp chiếu bộ phim này. Vui lòng chọn ngày khác.</p>
+            </div>
+            } @else {
+            <div class="theater-scroll-container">
+                @for (theater of theatersForSelectedDate(); track theater.theaterName) {
+                <div class="theater-card" [class.active]="selectedTheater()?.theaterName === theater.theaterName"
+                    (click)="selectTheater(theater)">
+                    <div class="theater-card-content">
+                        <h4 class="theater-card-name">
+                            <i class="fa fa-building"></i> {{ theater.theaterName }}
+                        </h4>
+                        <p class="theater-card-address">
+                            <i class="fa fa-map-marker"></i> {{ theater.theaterLocation }}
+                        </p>
+                        <div class="theater-card-footer">
+                            <span class="showing-count">
+                                {{ theater.showingCount }} suất chiếu
+                            </span>
+                        </div>
+                    </div>
+                    <div class="theater-card-indicator">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </div>
+
+        <!-- Showing Times Section for Selected Date + Theater -->
+        <div class="showing-times-section">
+            <div class="section-header">
+                <h2>Suất Chiếu</h2>
+                <p class="section-subtitle">
+                    @if (selectedTheater() && selectedDate()) {
+                    <span class="theater-name-badge">{{ selectedTheater()!.theaterName }}</span>
+                    }
+                </p>
+            </div>
+
+            @if (!selectedTheater()) {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fa fa-ticket"></i>
+                </div>
+                <h5>Chọn rạp chiếu</h5>
+                <p class="text-muted">Vui lòng chọn rạp chiếu để xem các suất chiếu có sẵn.</p>
+            </div>
+            } @else if (formattedShowingsFromNewApi().length === 0) {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fa fa-calendar-times"></i>
+                </div>
+                <h5>Không có suất chiếu</h5>
+                <p class="text-muted">Rạp này không có suất chiếu vào ngày được chọn. Vui lòng chọn rạp khác.</p>
+            </div>
+            } @else {
+            <div class="showings-container">
+                @for (showing of formattedShowingsFromNewApi(); track showing.id) {
+                <div class="showing-card" [class.low-availability]="showing.availableSeats < 10">
+                    <div class="showing-card-time">
+                        <i class="fa fa-clock-o"></i>
+                        <span class="time-text">{{ formatTime(showing.startTime) }}</span>
+                    </div>
+
+                    <div class="showing-card-basic-info">
+                        <div class="showing-price">
+                            <span class="price-label">Giá:</span>
+                            <span class="price-value">{{ (showing.basePrice | number: '1.0-0') }}</span>
+                            <span class="currency">₫</span>
+                        </div>
+
+                        <div class="showing-seats">
+                            <span class="seats-label">
+                                @if (showing.availableSeats < 10) { <i class="fa fa-exclamation-circle"></i> Sắp Hết
+                                    } @else if (showing.availableSeats < 50) { <i class="fa fa-info-circle"></i> Còn Ít
+                                        } @else {
+                                        <i class="fa fa-check-circle"></i> Còn Trống
+                                        }
+                            </span>
+                            <span class="seats-count">{{ showing.availableSeats }}/{{ showing.totalSeats }}</span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-book" (click)="bookShowing(showing)"
+                        [disabled]="showing.availableSeats === 0"
+                        [title]="showing.availableSeats === 0 ? 'Suất chiếu đã hết vé' : 'Đặt vé'">
+                        @if (showing.availableSeats === 0) {
+                        Hết
+                        } @else {
+                        Đặt Vé
+                        }
+                    </button>
+                </div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,178 @@
+<div class="seat-type-item-admin-container">
+    <!-- Header with back button -->
+    <div class="item-admin-header">
+        <div class="header-nav">
+            <button class="btn btn-link" (click)="goBack()" title="Quay lại danh sách">
+                <i class="fa fa-arrow-left"></i> Quay Lại
+            </button>
+        </div>
+        <div class="header-title">
+            <h2>
+                @if (isCreating()) {
+                Tạo Loại Ghế Mới
+                } @else {
+                Chi Tiết Loại Ghế
+                }
+            </h2>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Đang tải...</span>
+        </div>
+        <p class="mt-2 text-muted">Đang tải thông tin loại ghế...</p>
+    </div>
+    }
+
+    <!-- Error Message -->
+    @if (error()) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fa fa-exclamation-circle"></i> {{ error() }}
+    </div>
+    }
+
+    <!-- Main Content -->
+    @if (!isLoading() && !error()) {
+    <div class="content-wrapper">
+        <!-- Info Panel -->
+        <div class="info-panel">
+            <div class="panel-section">
+                <div class="section-title">Thông Tin Chung</div>
+                <div class="info-grid">
+                    <!-- Name Field -->
+                    <div class="info-item">
+                        <label>Tên Loại Ghế:</label>
+                        <div class="info-value">
+                            <input type="text" class="form-control" [ngModel]="formName()"
+                                (ngModelChange)="formName.set($event)" [class.is-invalid]="!!formErrors()['name']"
+                                placeholder="VD: Ghế Thường, Ghế VIP..." />
+                            @if (formErrors()['name']) {
+                            <div class="invalid-feedback">{{ formErrors()['name'] }}</div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Surcharge Field -->
+                    <div class="info-item">
+                        <label>Phí Thêm (₫):</label>
+                        <div class="info-value">
+                            <input type="number" class="form-control" [ngModel]="formSurcharge()"
+                                (ngModelChange)="formSurcharge.set(+$event)"
+                                [class.is-invalid]="!!formErrors()['surcharge']" min="0" placeholder="0" />
+                            <small class="form-text text-muted">Phí thêm khi mua vé (0 = không có phí)</small>
+                            @if (formErrors()['surcharge']) {
+                            <div class="invalid-feedback">{{ formErrors()['surcharge'] }}</div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Status Radio Buttons -->
+                    @if (seatType() || isCreating()) {
+                    <div class="info-item">
+                        <label class="form-label">Trạng Thái:</label>
+                        <div class="radio-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="statusActive" name="status"
+                                    [checked]="formIsActive() === true" (change)="formIsActive.set(true)" />
+                                <label class="form-check-label" for="statusActive">
+                                    <span class="badge bg-success">Hoạt động</span>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="statusInactive" name="status"
+                                    [checked]="formIsActive() === false" (change)="formIsActive.set(false)" />
+                                <label class="form-check-label" for="statusInactive">
+                                    <span class="badge bg-secondary">Vô hiệu</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            @if (seatType()) {
+            <div class="panel-section">
+                <div class="section-title">Thông Tin Hệ Thống</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Ngày Tạo:</label>
+                        <div class="info-value">{{ seatType()!.dateCreate | date: 'dd/MM/yyyy HH:mm:ss' }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Lần Cập Nhật Cuối:</label>
+                        <div class="info-value">{{ seatType()!.dateUpdate | date: 'dd/MM/yyyy HH:mm:ss' }}</div>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+
+        <!-- Change Warning Alert -->
+        @if (hasChanges() && seatType()) {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fa fa-exclamation-triangle"></i>
+            <strong>Có thay đổi!</strong> Bạn đã thay đổi thông tin. Nhấn nút "Cập Nhật" để lưu các thay đổi.
+        </div>
+        }
+
+        <!-- Submit Error Message -->
+        @if (formErrors()['submit']) {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa fa-exclamation-circle"></i> {{ formErrors()['submit'] }}
+        </div>
+        }
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            @if (seatType()) {
+            <!-- Update Button - Only show if there are changes -->
+            @if (hasChanges()) {
+            <button class="btn btn-success" (click)="saveChanges()" [disabled]="isSaving()" title="Lưu thay đổi">
+                @if (isSaving()) {
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                Đang lưu...
+                } @else {
+                <i class="fa fa-save"></i> Cập Nhật
+                }
+            </button>
+
+            <button class="btn btn-secondary" (click)="resetChanges()" [disabled]="isSaving()" title="Hủy thay đổi">
+                <i class="fa fa-undo"></i> Hủy
+            </button>
+            }
+
+            <button class="btn btn-danger" (click)="deleteSeatType()" [disabled]="isSaving()" title="Xóa loại ghế này">
+                @if (isSaving()) {
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                } @else {
+                <i class="fa fa-trash"></i> Xóa
+                }
+            </button>
+            }
+
+            @if (isCreating()) {
+            <button class="btn btn-success" (click)="saveChanges()" [disabled]="isSaving()" title="Tạo loại ghế mới">
+                @if (isSaving()) {
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                Đang tạo...
+                } @else {
+                <i class="fa fa-plus"></i> Tạo Mới
+                }
+            </button>
+
+            <button class="btn btn-secondary" (click)="resetChanges()" [disabled]="isSaving()" title="Xóa dữ liệu">
+                <i class="fa fa-undo"></i> Xóa Dữ Liệu
+            </button>
+            }
+
+            <button class="btn btn-secondary" (click)="goBack()" [disabled]="isSaving()" title="Quay lại danh sách">
+                <i class="fa fa-arrow-left"></i> Quay Lại
+            </button>
+        </div>
+    </div>
+    }
+</div>

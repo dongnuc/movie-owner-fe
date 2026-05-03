@@ -1,0 +1,123 @@
+<div class="home-container">
+    <!-- Header -->
+    <div class="home-header">
+        <div class="header-content">
+            <h1 class="header-title">🎬 Thư Viện Phim MovieOwner</h1>
+            <p class="header-subtitle">Khám phá hơn {{ totalCount() }} bộ phim chất lượng cao</p>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (error()) {
+    <div class="error-alert">
+        <span>{{ error() }}</span>
+        <button class="btn-close" (click)="error.set(null)">✕</button>
+    </div>
+    }
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-group">
+            <div class="filter-item">
+                <label for="search">Tìm kiếm phim:</label>
+                <input id="search" type="text" class="input-search" placeholder="Nhập tên phim..."
+                    [(ngModel)]="searchQuery" (change)="onSearch(searchQuery())">
+            </div>
+
+            <div class="filter-item">
+                <label for="category">Thể loại:</label>
+                <select id="category" class="select-filter" [(ngModel)]="selectedCategoryId"
+                    (ngModelChange)="currentPage.set(1)">
+                    <option value="">Tất cả thể loại</option>
+                    @for (cat of categories(); track cat.id) {
+                    <option [value]="cat.id">{{ cat.name }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="sort">Sắp xếp:</label>
+                <select id="sort" class="select-filter" [(ngModel)]="sortBy" (ngModelChange)="currentPage.set(1)">
+                    <option value="">Mặc định</option>
+                    <option value="title">Tên (A-Z)</option>
+                    <option value="price-asc">Giá (Thấp → Cao)</option>
+                    <option value="price-desc">Giá (Cao → Thấp)</option>
+                    <option value="newest">Mới nhất</option>
+                </select>
+            </div>
+
+            <button class="btn btn-reset" (click)="resetFilters()">
+                🔄 Đặt lại
+            </button>
+        </div>
+
+        <!-- Result Info -->
+        <div class="result-info">
+            Tìm thấy <strong>{{ totalCount() }}</strong> kết quả
+            @if (selectedCategoryId() || searchQuery()) {
+            <span class="filter-active">(đã lọc)</span>
+            }
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+    <div class="loading-container">
+        <div class="spinner"></div>
+        <p>Đang tải phim...</p>
+    </div>
+    } @else {
+    <!-- Movies Grid -->
+    @if (displayedMovies().length > 0) {
+    <div class="movies-grid">
+        @for (movie of displayedMovies(); track movie.id) {
+        <app-movie-items [movie]="movie"></app-movie-items>
+        }
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section">
+        <div class="pagination-info">
+            Trang <strong>{{ currentPage() }}</strong> / <strong>{{ totalPages() }}</strong>
+            (Hiển thị {{ displayedMovies().length }} / {{ totalCount() }} phim)
+        </div>
+
+        <div class="pagination-controls">
+            <button class="btn btn-pagination" (click)="previousPage()" [disabled]="!hasPrevious()">
+                ← Trang trước
+            </button>
+
+            <!-- Page numbers -->
+            <div class="page-numbers">
+                @for (page of [1, 2, 3, 4, 5]; let i = $index; track page + totalPages()) {
+                @if (page <= totalPages()) { <button class="page-btn" [class.active]="page === currentPage()"
+                    (click)="goToPage(page)">
+                    {{ page }}
+                    </button>
+                    }
+                    }
+                    @if (totalPages() > 5) {
+                    <span class="page-ellipsis">...</span>
+                    <button class="page-btn" [class.active]="totalPages() === currentPage()"
+                        (click)="goToPage(totalPages())">
+                        {{ totalPages() }}
+                    </button>
+                    }
+            </div>
+
+            <button class="btn btn-pagination" (click)="nextPage()" [disabled]="!hasNextPage()">
+                Trang sau →
+            </button>
+        </div>
+    </div>
+    } @else {
+    <!-- No Results -->
+    <div class="no-results">
+        <div class="no-results-icon">🎬</div>
+        <h2>Không tìm thấy phim</h2>
+        <p>Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
+        <button class="btn btn-primary" (click)="resetFilters()">Đặt lại bộ lọc</button>
+    </div>
+    }
+    }
+</div>

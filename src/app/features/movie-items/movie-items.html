@@ -1,0 +1,21 @@
+<div class="movie-card">
+    <div class="movie-poster">
+        <img [src]="movie().image || 'https://via.placeholder.com/220x330?text=' + movie().title" [alt]="movie().title"
+            class="poster-image" />
+        <div class="movie-overlay">
+            <button class="btn-watch" title="Xem chi tiết" (click)="viewMovieDetail()">👁️ Xem</button>
+        </div>
+        <span class="movie-category">{{ movie().categoryName }}</span>
+    </div>
+
+    <div class="movie-info">
+        <h3 class="movie-title" [title]="movie().title">{{ movie().title }}</h3>
+        <p class="movie-duration">⏱️ {{ formatDuration(movie().duration) }}</p>
+        <p class="movie-description">{{ truncateDescription(movie().description, 80) }}</p>
+
+        <div class="movie-footer">
+            <span class="movie-price">{{ formatPrice(movie().basePrice) }}</span>
+            <button class="btn-buy-ticket" title="Mua vé ngay">🎫</button>
+        </div>
+    </div>
+</div>

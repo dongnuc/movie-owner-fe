@@ -1,0 +1,200 @@
+<div class="movie-layout-container">
+    <!-- Header -->
+    <div class="layout-header">
+        <button class="btn-close" (click)="closeLayout()" title="Đóng">
+            <i class="fa fa-times"></i>
+        </button>
+        <h2 class="layout-title">
+            <i class="fa fa-chair"></i> Chọn Ghế
+        </h2>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Đang tải...</span>
+        </div>
+        <p class="mt-3 text-muted">Đang tải bố cục phòng...</p>
+    </div>
+    }
+
+    <!-- Error State -->
+    @if (error()) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fa fa-exclamation-circle"></i> {{ error() }}
+        <button type="button" class="btn-close" (click)="error.set(null)"></button>
+    </div>
+    }
+
+    <!-- Content -->
+    @if (!isLoading() && roomLayout().length > 0) {
+    <div class="layout-content">
+        <!-- Main Layout Area -->
+        <div class="layout-main">
+            <!-- Seat Grid -->
+            <div class="seat-grid-container">
+                <!-- Legend -->
+                <div class="legend">
+                    <div class="legend-title">Chú thích:</div>
+                    <div class="legend-items">
+                        <!-- Seat Types -->
+                        <div class="legend-group">
+                            <h4>Loại Ghế:</h4>
+                            @for (seatType of seatTypes(); track seatType.id) {
+                            <div class="legend-item">
+                                <div class="legend-color" [style.backgroundColor]="seatType.color"></div>
+                                <span>{{ seatType.displayName }}</span>
+                            </div>
+                            }
+                        </div>
+
+                        <!-- Seat Status -->
+                        <div class="legend-group">
+                            <h4>Trạng Thái:</h4>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #FF0000;"></div>
+                                <span>Đã đặt</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #808080;"></div>
+                                <span>Người khác giữ ghế</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #00FF00;"></div>
+                                <span>Được chọn</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seats Grid -->
+                <div class="seats-area">
+                    <!-- Screen Visualization -->
+                    <div class="screen-container">
+                        <div class="screen">
+                            <i class="fa fa-video-camera"></i> Màn Hình Rạp
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="screen-divider"></div>
+
+                    @for (row of roomLayout(); track row.rowName) {
+                    <div class="seat-row">
+                        <div class="row-label">{{ row.rowName }}</div>
+                        <div class="row-seats">
+                            @for (seat of row.seats; track seat.rowIndex + '-' + seat.colIndex) {
+                            <button [ngClass]="getSeatClass(seat) + (isCoupleTypeSeat(seat) ? ' seat-couple' : '')"
+                                [style.backgroundColor]="getSeatColor(seat)" [disabled]="isNotAvailable(seat)"
+                                (click)="selectSeat(seat)" [title]="seat.seatNumber + ' - ' + seat.seatTypeName">
+                                <span class="seat-number">{{ seat.seatNumber }}</span>
+                                @if (isSeatSelected(seat)) {
+                                <i class="fa fa-check seat-checkmark"></i>
+                                }
+                            </button>
+                            }
+                        </div>
+                        <div class="row-label">{{ row.rowName }}</div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Selection Sidebar -->
+            <div class="selection-sidebar">
+                <!-- Selected Seats Summary -->
+                <div class="sidebar-section selection-summary">
+                    <h3>Đã Chọn ({{ selectedSeats().length }})</h3>
+                    <div class="seats-count">
+                        <span class="count-badge">{{ totalSelectedSeats() }}</span>
+                        <span>ghế</span>
+                    </div>
+
+                    <!-- Holding Status Indicator -->
+                    @if (isHoldingSeats()) {
+                    <div class="holding-indicator">
+                        <span class="spinner-mini"></span>
+                        <span class="holding-text">Đang giữ ghế...</span>
+                    </div>
+                    }
+
+                    <!-- Session Countdown Timer -->
+                    @if (selectedSeats().length > 0 && remainingSeconds() > 0) {
+                    <div class="session-timer">
+                        <div class="timer-icon">
+                            <i class="fa fa-hourglass-half"></i>
+                        </div>
+                        <div class="timer-info">
+                            <span class="timer-label">Thời gian thanh toán:</span>
+                            <span class="timer-value" [class.timer-warning]="remainingSeconds() < 60">
+                                {{ formattedRemainingTime() }}
+                            </span>
+                        </div>
+                    </div>
+                    }
+                </div>
+
+                <!-- Selected Seats List -->
+                @if (selectedSeats().length > 0) {
+                <div class="sidebar-section selected-seats-list">
+                    <div class="list-header">
+                        <span>Chi Tiết:</span>
+                        <button class="btn-clear-all" (click)="clearSelection()">
+                            <i class="fa fa-trash"></i> Xóa Tất Cả
+                        </button>
+                    </div>
+                    <div class="seats-list">
+                        @for (seat of selectedSeats(); track seat.rowIndex + '-' + seat.colIndex) {
+                        <div class="seat-item">
+                            <div class="seat-item-info">
+                                <span class="seat-label">{{ seat.rowName }}{{ seat.seatNumber }}</span>
+                                <span class="seat-type">{{ seat.seatTypeName }}</span>
+                            </div>
+                            <button class="btn-remove" (click)="removeSeat(seat.rowIndex, seat.colIndex)"
+                                title="Xóa ghế này">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                        }
+                    </div>
+                </div>
+                }
+
+                <!-- Price Summary -->
+                <div class="sidebar-section price-summary">
+                    <div class="price-item">
+                        <span>Tổng Giá:</span>
+                        <span class="price-value">{{ totalPrice() | number: '1.0-0' }} ₫</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="sidebar-section actions">
+                    <button class="btn btn-confirm" (click)="confirmBooking()"
+                        [disabled]="selectedSeats().length === 0">
+                        <i class="fa fa-check"></i> Xác Nhận
+                    </button>
+                    <button class="btn btn-cancel" (click)="closeLayout()">
+                        <i class="fa fa-times"></i> Đóng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Empty State -->
+    @if (!isLoading() && roomLayout().length === 0 && !error()) {
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fa fa-chair"></i>
+        </div>
+        <h3>Không tìm thấy bố cục phòng</h3>
+        <p>Vui lòng thử lại hoặc quay lại trang trước</p>
+        <button class="btn btn-primary" (click)="closeLayout()">
+            <i class="fa fa-arrow-left"></i> Quay Lại
+        </button>
+    </div>
+    }
+</div>
