@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { BASE_URL } from '../../../app.config';
 
 export interface Room {
     id: string;
@@ -65,7 +66,8 @@ export interface RoomWithSeats {
 })
 export class RoomService {
     private http = inject(HttpClient);
-    private apiUrl = 'http://localhost:5241/api/v1/rooms';
+    private apiUrl = `${BASE_URL}/v1/rooms`;
+    private seatsUrl = `${BASE_URL}/v1/seats`;
 
     /**
      * Get rooms for a theater with pagination and filtering
@@ -128,14 +130,14 @@ export class RoomService {
      * Batch update seats
      */
     batchUpdateSeats(request: any): Observable<any> {
-        return this.http.put<any>('http://localhost:5241/api/v1/seats/batch-update', request);
+        return this.http.put<any>(`${this.seatsUrl}/batch-update`, request);
     }
 
     /**
      * Create seats for room based on totalRow and totalCol
      */
     createSeatsForRoom(roomId: string, totalRow: number, totalCol: number): Observable<{ totalCreated: number }> {
-        return this.http.post<{ totalCreated: number }>('http://localhost:5241/api/v1/seats/create-for-room', {
+        return this.http.post<{ totalCreated: number }>(`${this.seatsUrl}/create-for-room`, {
             roomId,
             totalRow,
             totalCol

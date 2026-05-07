@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { BASE_URL } from '../../../app.config';
 
 export interface BookingSeat {
     seatIds: string[];
@@ -51,7 +52,7 @@ export interface SessionRemainingResponse {
 })
 export class RoomLayoutService {
     private http = inject(HttpClient);
-    private apiUrl = 'http://localhost:5241/api/v1';
+    private apiUrl = `${BASE_URL}/v1`;
 
     // Seat type color mapping
     private seatTypeColors: Map<string, string> = new Map([

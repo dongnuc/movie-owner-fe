@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { BASE_URL } from '../../../app.config';
 
 export interface Theater {
     id: string;
@@ -29,8 +30,8 @@ export interface TheaterFilterParams {
 })
 export class TheaterService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'http://localhost:5241/api/v1/theaters/admin/list';
-    private readonly baseUrl = 'http://localhost:5241/api/v1/theaters';
+    private readonly apiUrl = `${BASE_URL}/v1/theaters/admin/list`;
+    private readonly baseUrl = `${BASE_URL}/v1/theaters`;
 
     /**
      * Get admin theaters with pagination and optional filters

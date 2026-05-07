@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { BASE_URL } from '../../../app.config';
 
 export interface SeatType {
     id: string;
@@ -30,7 +31,7 @@ export interface SeatTypeFilterParams {
 })
 export class SeatTypeService {
     private http = inject(HttpClient);
-    private apiUrl = 'http://localhost:5241/api/v1/seattypes';
+    private apiUrl = `${BASE_URL}/v1/seattypes`;
 
     /**
      * Get seat types with pagination (server-side pagination only)

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { BASE_URL } from '../../app.config';
 
 export interface Movie {
     id: string;
@@ -64,7 +65,7 @@ export interface MovieFilterParams {
 })
 export class MovieService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'http://localhost:5241/api/v1/movies';
+    private readonly apiUrl = `${BASE_URL}/v1/movies`;
 
     /**
      * Get paginated list of movies with optional filters
@@ -98,7 +99,7 @@ export class MovieService {
      * Get all available categories
      */
     getCategories(): Observable<CategoryListResponse> {
-        return this.http.get<CategoryListResponse>('http://localhost:5241/api/v1/categories', {
+        return this.http.get<CategoryListResponse>(`${BASE_URL}/v1/categories`, {
             params: new HttpParams().set('pageNumber', '1').set('pageSize', '100')
         });
     }
@@ -112,7 +113,7 @@ export class MovieService {
         httpParams = httpParams.set('pageSize', pageSize.toString());
 
         return this.http.get<AdminCategoryListResponse>(
-            'http://localhost:5241/api/v1/categories/admin/list',
+            `${BASE_URL}/v1/categories/admin/list`,
             { params: httpParams }
         );
     }

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { BASE_URL } from '../../app.config';
 
 export interface LoginRequest {
     usernameOrEmail: string;
@@ -60,7 +61,7 @@ export interface ResendConfirmEmailRequest {
 })
 export class AuthService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'http://localhost:5241/api/v1/auth';
+    private readonly apiUrl = `${BASE_URL}/v1/auth`;
 
     login(credentials: LoginRequest): Observable<AuthResponse> {
         return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credentials, {

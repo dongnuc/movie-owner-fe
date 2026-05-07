@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { BASE_URL } from '../../../app.config';
 
 export interface AdminCategory {
     id: string;
@@ -36,8 +37,8 @@ export interface CategoryFilterParams {
 })
 export class CategoryService {
     private http = inject(HttpClient);
-    private readonly apiUrl = 'http://localhost:5241/api/v1/categories/admin/list';
-    private readonly baseUrl = 'http://localhost:5241/api/v1/categories';
+    private readonly apiUrl = `${BASE_URL}/v1/categories/admin/list`;
+    private readonly baseUrl = `${BASE_URL}/v1/categories`;
 
     /**
      * Get admin categories with pagination and optional filters

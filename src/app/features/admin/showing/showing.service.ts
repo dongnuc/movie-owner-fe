@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { BASE_URL } from '../../../app.config';
 
 export interface Showing {
     id: string;
@@ -36,7 +37,7 @@ export interface ShowingFilterParams {
 })
 export class ShowingService {
     private http = inject(HttpClient);
-    private readonly baseUrl = 'http://localhost:5241/api/v1/showings/admin/list';
+    private readonly baseUrl = `${BASE_URL}/v1/showings/admin/list`;
 
     /**
      * Get showings for a theater with pagination and optional filters
